@@ -27,7 +27,11 @@ const { Content } = await render(publication);
 <Base title={`${highlight?.heading ?? data.cardTitle} — ${person.shortName}`} description={data.summary}>
   <main class="page">
     <a href={highlight ? '/#research' : '/#experience'} class="back">← Voltar</a>
-    <header class="page-head">
+    <header class="page-head sky">
+      <div aria-hidden="true" class="drop drop-1 lens"></div>
+      <div aria-hidden="true" class="drop drop-2 lens"></div>
+      <div aria-hidden="true" class="drop drop-3 lens"></div>
+      <div class="page-panel glass lens">
       <div class="page-head-copy">
         <Label text={`Publicação · ${data.year}`} />
         <h1 class="page-title">{highlight?.heading ?? data.cardTitle}</h1>
@@ -39,11 +43,12 @@ const { Content } = await render(publication);
       </div>
       {
         highlight && (
-          <div class="art-hover page-art well art-frame">
-            <AsciiArt name={highlight.art} label={highlight.artLabel} tones accents={highlight.art} />
+          <div class="art-hover page-art wine-art art-frame">
+            <AsciiArt name={highlight.art} label={highlight.artLabel} tones accents={highlight.art} lightOnly />
           </div>
         )
       }
+      </div>
     </header>
     <article class="prose">
       <Content />

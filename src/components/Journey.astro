@@ -5,24 +5,7 @@ import { getCollection } from 'astro:content';
 import { education, experience, languages, skills } from '../data/journey';
 import Label from './ui/Label.astro';
 import { hasBody } from '../lib/text';
-import type { ImageMetadata } from 'astro';
-
-/** Logótipos em src/assets/logos, pelo nome do ficheiro sem extensão. */
-const logoFiles = import.meta.glob<ImageMetadata>('../assets/logos/*.{svg,png,webp}', {
-  eager: true,
-  import: 'default',
-});
-const logos = new Map(
-  Object.entries(logoFiles).map(([path, image]) => [path.split('/').pop()!.replace(/\.\w+$/, ''), image]),
-);
-
-/** Tamanho com a mesma área visual para todos (um logótipo largo fica mais baixo), até 44 × 144 px. */
-function logoSize(image: ImageMetadata): { width: number; height: number } {
-  const ratio = image.width / image.height;
-  let height = Math.min(44, Math.sqrt(2400 / ratio));
-  if (height * ratio > 144) height = 144 / ratio;
-  return { width: Math.round(height * ratio), height: Math.round(height) };
-}
+import CompanyLogo from './ui/CompanyLogo.astro';
 
 const publications = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year);
 
@@ -62,19 +45,7 @@ function levelBar(level: number, short: string): string {
                       <a href={mapUrl(item)} aria-label={`${item.place}, no Google Maps`}>{item.place}</a>
                     </div>
                   </div>
-                  {(() => {
-                    const day = item.logo ? logos.get(item.logo) : undefined;
-                    if (!day) return null;
-                    // Versão para o modo escuro, se existir (<nome>-dusk); senão, a mesma.
-                    const dusk = logos.get(`${item.logo}-dusk`) ?? day;
-                    const size = logoSize(day);
-                    return (
-                      <span class="tl-logo">
-                        <img class="logo-day" src={day.src} {...size} alt="" loading="lazy" decoding="async" />
-                        <img class="logo-dusk" src={dusk.src} {...size} alt="" loading="lazy" decoding="async" />
-                      </span>
-                    );
-                  })()}
+                  <CompanyLogo name={item.logo} />
                 </div>
                 <p>{item.text}</p>
               </div>

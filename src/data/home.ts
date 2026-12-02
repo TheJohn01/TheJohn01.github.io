@@ -30,6 +30,8 @@ export const quickFacts: readonly Fact[] = [
 ];
 
 export const industryHighlight = {
+  /** Logótipo em src/assets/logos (ver CompanyLogo). */
+  logo: 'bondalti',
   label: 'Em destaque na indústria · Bondalti Chemicals · Verão de 2026',
   heading: 'Testes para operadores, gerados em segundos',
   intro:

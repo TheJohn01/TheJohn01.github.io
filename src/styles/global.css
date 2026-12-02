@@ -59,10 +59,11 @@
   --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -8px 14px rgba(6, 40, 77, 0.14);
   --font-sans: 'Figtree Variable', Figtree, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
-  /* Gráficos: azul, âmbar e violeta, validados para daltonismo e contraste. */
-  --chart-1: #0a6fc2;
-  --chart-2: #b25e00;
-  --chart-3: #8a3fbf;
+  /* Gráficos, só com cores Dewpoint: azure, verde (leaf-ink / leaf) e o tom mais forte (deep / ink).
+     Azul, verde e escuro distinguem-se também em daltonismo (mudam de matiz e de luminosidade). */
+  --chart-1: var(--azure);
+  --chart-2: var(--leaf-ink);
+  --chart-3: var(--deep);
   color-scheme: light;
 }
 .dp.dusk {
@@ -88,16 +89,15 @@
   --shadow-dew: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.45), 0 20px 48px rgba(0, 0, 0, 0.55);
   --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -8px 14px rgba(4, 33, 59, 0.2);
-  --chart-1: #3a8ad0;
-  --chart-2: #c07414;
-  --chart-3: #9a58cc;
+  --chart-2: var(--leaf);
+  --chart-3: var(--ink);
   color-scheme: dark;
 }
 /* Campo de céu no modo escuro: azure em cima à esquerda, aqua à direita, sky-200 em baixo, sobre ground. */
-.dp.dusk .hero {
+.dp.dusk .sky {
   background: var(--ground);
 }
-.dp.dusk .hero::before {
+.dp.dusk .sky::before {
   background: radial-gradient(60% 62% at 8% 8%, var(--azure) 0 34%, transparent 74%),
     radial-gradient(45% 50% at 80% 42%, var(--aqua) 0 14%, transparent 70%),
     radial-gradient(55% 50% at 45% 102%, var(--sky-200), transparent 72%);
@@ -449,14 +449,20 @@ pre {
 }
 
 /* Apresentação */
-.hero {
+.sky {
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  background: var(--azure);
+}
+/* O cartão de céu, no herói da página inicial e no topo das páginas de projeto e de publicação. */
+.hero,
+.page-head {
   border-radius: 40px;
   padding: 48px;
-  background: var(--azure);
   box-shadow: var(--shadow-float);
+}
+.hero {
   display: flex;
   flex-wrap: wrap;
   gap: 32px;
@@ -464,13 +470,13 @@ pre {
 }
 /* Campo de céu: três poças suaves por baixo de um grão fino, a derivar devagar (24 s, ida e volta).
    É o único gradiente do sistema. Modo claro: deep em cima à esquerda, azure ao meio, aqua em baixo à direita. */
-.hero::before,
-.hero::after {
+.sky::before,
+.sky::after {
   content: '';
   position: absolute;
   pointer-events: none;
 }
-.hero::before {
+.sky::before {
   inset: -12%;
   z-index: -2;
   background: radial-gradient(55% 60% at 10% 8%, var(--deep) 0 32%, transparent 72%),
@@ -478,7 +484,7 @@ pre {
     radial-gradient(40% 45% at 60% 55%, var(--azure), transparent 70%);
   animation: sky-drift 24s ease-in-out infinite alternate;
 }
-.hero::after {
+.sky::after {
   inset: 0;
   z-index: -1;
   background: var(--grain);
@@ -541,15 +547,22 @@ pre {
   height: 14px;
   animation-delay: -5s;
 }
-.hero-panel {
+.glass {
   position: relative;
-  flex: 1 1 100%;
-  min-width: 0;
-  padding: 48px;
   border-radius: 24px;
   background: var(--glass);
   backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
   box-shadow: var(--shadow-float);
+}
+/* Sobre vidro em cima de um céu mais fundo do que aqua, só ink (nada de ink-muted). */
+.glass .label,
+.glass .citation {
+  color: var(--ink);
+}
+.hero-panel {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 48px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -595,7 +608,7 @@ pre {
 }
 /* Safari antigo só conhece a versão com prefixo (fica num bloco à parte para o build não a fundir). */
 @supports (-webkit-backdrop-filter: blur(1px)) and (not (backdrop-filter: blur(1px))) {
-  .hero-panel {
+  .glass {
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
   }
   .drop {
@@ -693,6 +706,13 @@ pre {
   border-radius: 24px;
   background: var(--surface);
   box-shadow: var(--shadow-dew);
+}
+/* Título e logótipo da empresa lado a lado. */
+.industry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
 }
 .industry-top {
   display: flex;
@@ -955,7 +975,7 @@ pre {
 .tl-title {
   min-width: 0;
 }
-.tl-logo {
+.company-logo {
   flex: none;
   display: flex;
 }
@@ -1154,12 +1174,16 @@ pre {
 }
 .tone-1 {
   --tone: var(--chart-1);
+  --tone-ink: var(--on-azure);
 }
+/* Texto sobre as barras: claro sobre cor escura e escuro sobre cor clara, nos dois temas. */
 .tone-2 {
   --tone: var(--chart-2);
+  --tone-ink: var(--surface);
 }
 .tone-3 {
   --tone: var(--chart-3);
+  --tone-ink: var(--ground);
 }
 .tone-muted {
   --tone: var(--hairline);
@@ -1244,7 +1268,7 @@ pre {
   min-width: 2px;
   padding: 0 8px;
   border-radius: 4px;
-  color: #ffffff;
+  color: var(--tone-ink);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -1413,11 +1437,15 @@ pre {
   font-weight: 600;
 }
 .page-head {
+  margin-top: 24px;
+}
+.page-panel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* Texto e arte a meias: a arte (art-fill) encolhe para caber, em vez de apertar o texto. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 32px;
   align-items: center;
-  margin-top: 24px;
+  padding: 48px;
 }
 .page-title {
   margin: 12px 0 0;
@@ -1542,10 +1570,10 @@ pre {
   @keyframes sun {
     0%,
     100% {
-      box-shadow: 0 0 0 0 rgba(255, 197, 51, 0.55);
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--sun) 55%, transparent);
     }
     50% {
-      box-shadow: 0 0 0 6px rgba(255, 197, 51, 0);
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--sun) 0%, transparent);
     }
   }
   /* Animações ligadas ao scroll (browsers que as suportam). */
@@ -1678,7 +1706,12 @@ pre {
     margin-top: 24px;
   }
   .page-head {
+    padding: 16px;
+  }
+  .page-panel {
     grid-template-columns: minmax(0, 1fr);
+    padding: 24px;
+    gap: 24px;
   }
   .page-title {
     font-size: 32px;
