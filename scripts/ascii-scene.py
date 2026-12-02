@@ -455,6 +455,9 @@ if __name__ == '__main__':
     r = render(SCENES[args.scene]())
     day_lines, dusk_lines = to_ascii(r, 'day'), to_ascii(r, 'dusk')
     day, dusk, accents = boxed(day_lines, dusk_lines, to_accents(r, day_lines, dusk_lines))
+    if args.scene == 'reactor':   # 1 blank row on top and 2 below: 70x24, the same frame as the pinch art beside it
+        blank = ' ' * day.index('\n')
+        day, dusk, accents = (f'{blank}\n{t}\n{blank}\n{blank}' for t in (day, dusk, accents))
     assert day.count('\n') == dusk.count('\n')
     assert {len(l) for l in day.split('\n')} == {len(l) for l in dusk.split('\n')}
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'assets', 'ascii')

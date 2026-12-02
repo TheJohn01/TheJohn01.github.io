@@ -25,6 +25,8 @@ interface Props {
 }
 
 const { title, series, xLabel, yLabel, yLog = false, references = [], caption } = Astro.props;
+// O MDX não verifica props obrigatórias: sem legenda (com a fonte), o build pára.
+if (!caption) throw new Error('Gráfico sem caption (a legenda tem de dizer a fonte).');
 const all = series.flatMap((s) => s.points);
 const xDomain: [number, number] = Astro.props.xDomain ?? [
   Math.min(...all.map((p) => p[0])),
@@ -60,7 +62,6 @@ const yTicks = yLog
 const markers = ['circle', 'square', 'triangle'] as const;
 const path = (points: Point[]) =>
   points
-    .filter(inside)
     .map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`)
     .join('');
 const summary = `${title}. ${series.map((s) => `${s.name}: ${s.points.length} pontos`).join('; ')}.`;
@@ -140,7 +141,7 @@ const summary = `${title}. ${series.map((s) => `${s.name}: ${s.points.length} po
       series.map((s, i) =>
         s.mode === 'points' ? (
           <g class={`tone-${i + 1}`}>
-            {s.points.filter(inside).map(([x, y]) => {
+            {s.points.map(([x, y]) => {
               const label = `${s.name}: ${fmt(x)}; ${fmt(y)}`;
               return markers[i] === 'circle' ? (
                 <circle cx={sx(x)} cy={sy(y)} r="5" class="mark">
