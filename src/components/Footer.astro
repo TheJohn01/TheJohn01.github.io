@@ -2,6 +2,13 @@
 // Rodapé com contactos (âncora #contact).
 import { contact, person } from '../data/site';
 import AsciiArt from './AsciiArt.astro';
+
+interface Props {
+  /** Secção académica: diz que o site não é da FEUP, porque usa as cores dela. */
+  feup?: boolean;
+}
+
+const { feup = false } = Astro.props;
 ---
 
 <footer id="contact" class="section site-foot">
@@ -17,5 +24,8 @@ import AsciiArt from './AsciiArt.astro';
       <a href={person.github.href}>{person.github.label}</a>
     </div>
   </div>
-  <div class="foot2">© {person.fullName}</div>
+  <div class="foot2">
+    © {person.fullName}
+    {feup && <p class="feup-note">Site pessoal. Não é um site oficial da FEUP.</p>}
+  </div>
 </footer>

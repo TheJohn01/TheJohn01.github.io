@@ -1,6 +1,6 @@
 ---
 // Página de uma publicação: o texto longo do ficheiro Markdown em src/content/publications.
-// Só é criada quando o ficheiro tem texto (ver hasBody).
+// Só é criada quando o ficheiro tem texto (ver hasBody). Design Bubblepoint (cores da FEUP).
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import AsciiArt from '../../components/AsciiArt.astro';
@@ -24,7 +24,7 @@ const highlight = data.highlight;
 const { Content } = await render(publication);
 ---
 
-<Base title={`${highlight?.heading ?? data.cardTitle} — ${person.shortName}`} description={data.summary}>
+<Base title={`${highlight?.heading ?? data.cardTitle} — ${person.shortName}`} description={data.summary} theme="bp">
   <main class="page">
     <a href={highlight ? '/#research' : '/#experience'} class="back">← Voltar</a>
     <header class="page-head sky">

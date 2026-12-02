@@ -105,6 +105,218 @@
 .dp.dusk .progress {
   background: var(--azure);
 }
+/* Bubblepoint (secção académica, /academico/): as cores da FEUP com os nomes do Dewpoint, por papel,
+   para que os mesmos componentes mudem de cor sem mudar de código. Só duas cores: vermelho FEUP e preto.
+   azure = brick (links, botões), aqua = red-400, sky-200 = red-200, deep = anchor (o campo preto, um por vista).
+   Nunca texto vermelho sobre preto (2,5:1). Modo escuro "Ember": fundo preto, links em brick claro. */
+.dp.bp {
+  --feup-red: #8c2d19;
+  --ground: #f6eae7;
+  --surface: #fcf5f3;
+  --glass: rgba(255, 255, 255, 0.5);
+  --glass-rim: rgba(255, 255, 255, 0.9);
+  --sky-200: #f3c5ba;
+  --aqua: #d9563b;
+  --azure: var(--feup-red);
+  --on-azure: #ffffff;
+  --deep: #000000;
+  --on-deep: #ffffff;
+  --leaf: var(--feup-red);
+  --on-leaf: #ffffff;
+  --leaf-ink: var(--azure);
+  --sun: var(--aqua);
+  --ink: #000000;
+  --ink-muted: #603e36;
+  --line: #9f6b5f;
+  --hairline: #ebd5d0;
+  --focus: #000000;
+  --shadow-dew: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(140, 45, 25, 0.14);
+  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.1), 0 20px 48px rgba(140, 45, 25, 0.22);
+  --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -8px 14px rgba(0, 0, 0, 0.16);
+  --chart-1: var(--azure);
+  --chart-2: var(--ink-muted);
+  --chart-3: var(--ink);
+}
+.dp.bp.dusk {
+  --ground: #000000;
+  --surface: #1b0a07;
+  --glass: rgba(27, 10, 7, 0.72);
+  --glass-rim: rgba(249, 160, 140, 0.34);
+  --sky-200: #4b1f15;
+  --azure: #f9a08c;
+  --on-azure: #000000;
+  --deep: var(--feup-red);
+  --ink: #faefed;
+  --ink-muted: #d6b5ad;
+  --line: #a7796f;
+  --hairline: #381f19;
+  --focus: var(--azure);
+  --shadow-dew: 0 1px 2px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(140, 45, 25, 0.28);
+  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.6), 0 20px 48px rgba(140, 45, 25, 0.4);
+  --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -8px 14px rgba(0, 0, 0, 0.3);
+  --chart-2: var(--ink-muted);
+  --chart-3: var(--ink);
+}
+/* Campo de calor no Ember: a poça forte é o vermelho FEUP (brick é claro demais para um campo). */
+.dp.bp.dusk .sky::before {
+  background: radial-gradient(60% 62% at 8% 8%, var(--feup-red) 0 34%, transparent 74%),
+    radial-gradient(45% 50% at 80% 42%, var(--aqua) 0 14%, transparent 70%),
+    radial-gradient(55% 50% at 45% 102%, var(--sky-200), transparent 72%);
+}
+/* Bolhas a subir em vez de gotas a condensar. */
+.dp.bp .drop {
+  animation-name: bubble-rise;
+}
+@keyframes bubble-rise {
+  from {
+    transform: translateY(8px) scale(0.94);
+  }
+  to {
+    transform: translateY(-10px) scale(1);
+  }
+}
+/* Triple Point (páginas dos projetos com theme: tp): instrumentos à Braun, mates, nas duas cores da FEUP
+   sobre cinzentos quentes. Sem vidro e sem gradientes. azure = signal-ink (links e texto vermelho),
+   sky-200 = faceplate (painéis rebaixados), deep = graphite. Um só comando vermelho por vista (o botão de contacto).
+   Modo claro "Ivory", escuro "Anthracite". */
+.dp.tp {
+  --feup-red: #8c2d19;
+  --ground: #eee8e6;
+  --surface: #f8f3f2;
+  --glass: var(--surface);
+  --faceplate: #e1dbd9;
+  --key: #fcf9f9;
+  --grille: #c3bcba;
+  --signal-rim: #5e1d10;
+  --sky-200: var(--faceplate);
+  --aqua: #c94a30;
+  --azure: var(--feup-red);
+  --on-azure: #ffffff;
+  --deep: #000000;
+  --on-deep: #f8f3f2;
+  --leaf: var(--azure);
+  --on-leaf: #ffffff;
+  --leaf-ink: var(--azure);
+  --sun: var(--aqua);
+  --ink: #000000;
+  --ink-muted: #615956;
+  --line: #877e7c;
+  --hairline: #d6cfcd;
+  --focus: #000000;
+  --grain-opacity: 0.04;
+  --shadow-dew: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.08), 0 12px 32px rgba(0, 0, 0, 0.1);
+  --shadow-float: var(--shadow-dew);
+  --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-recess: inset 0 1px 3px rgba(0, 0, 0, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', Menlo, Consolas, monospace;
+  /* Vermelho, cinzento e preto: separação e contraste validados (dataviz) sobre faceplate, nos dois modos.
+     O cinzento é um passo mais escuro do que line, para passar 3:1 no claro. */
+  --chart-1: var(--azure);
+  --chart-2: #7d7472;
+  --chart-3: var(--ink);
+}
+.dp.tp.dusk {
+  --ground: #1a1615;
+  --surface: #262221;
+  --faceplate: #100e0d;
+  --key: #342f2e;
+  --grille: #2e2928;
+  --signal-rim: #f9a08c;
+  --aqua: #d9563b;
+  --azure: #f9a08c;
+  --on-azure: #000000;
+  --on-deep: #f3efee;
+  --ink: #f3efee;
+  --ink-muted: #b6afae;
+  --line: #7a7271;
+  --hairline: #3c3735;
+  --focus: #f3efee;
+  --shadow-dew: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.6);
+  --shadow-recess: inset 0 1px 3px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --chart-2: var(--line);
+  --chart-3: var(--ink);
+}
+/* Caixas: casing (cabeçalho, cartões) com grão a 4 %; faceplates rebaixados (arte, caixas, gráficos). */
+.dp.tp .page-head {
+  border-radius: 28px;
+  isolation: isolate;
+  position: relative;
+}
+.dp.tp .page-head::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--grain);
+  opacity: var(--grain-opacity);
+  pointer-events: none;
+}
+.dp.tp .card {
+  border-radius: 16px;
+}
+.dp.tp .page-art,
+.dp.tp .well,
+.dp.tp .expert,
+.dp.tp .flow-box,
+.dp.tp .prose .chart {
+  border-radius: 8px;
+  border-color: transparent;
+  background: var(--faceplate);
+  box-shadow: var(--shadow-recess);
+}
+.dp.tp .prose .chart {
+  padding: 24px;
+}
+/* Os números dos resultados são leituras: mono, como num visor. */
+.dp.tp .finding-value {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.dp.tp .page-title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+/* Teclas: retângulos com pouco curso. O comando vermelho é sempre vermelho FEUP, com rebordo (aceso no escuro). */
+.dp.tp .btn,
+.dp.tp .theme-btn {
+  border-radius: 4px;
+}
+.dp.tp .btn-primary,
+.dp.tp .btn-primary:hover {
+  background: var(--feup-red);
+  color: #ffffff;
+  border: 1px solid var(--signal-rim);
+  box-shadow: var(--shadow-gloss);
+}
+.dp.tp .btn-secondary,
+.dp.tp .btn-secondary:hover {
+  background: var(--key);
+  color: var(--ink);
+  box-shadow: var(--shadow-gloss);
+}
+/* A grelha perfurada: uma por página, num painel livre do cabeçalho. */
+.grille {
+  height: 40px;
+  margin-top: 24px;
+  background: radial-gradient(circle at 4px 4px, var(--grille) 2px, transparent 2.5px) 0 0 / 8px 8px;
+}
+/* Cabeçalho sem campo (Triple Point): painel sólido. */
+.page-head:not(.sky) {
+  background: var(--surface);
+}
+.feup-note {
+  margin: 4px 0 0;
+}
+/* Desvanecer entre páginas: o script no <head> de Base.astro salta-o quando o design não muda. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
 /* Transição suave ao trocar de tema (classe posta durante 650 ms pelo script). */
 .dp.theming,
 .dp.theming * {
