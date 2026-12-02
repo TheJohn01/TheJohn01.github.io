@@ -24,7 +24,7 @@ const highlight = data.highlight;
 const { Content } = await render(publication);
 ---
 
-<Base title={`${highlight?.heading ?? data.cardTitle} — ${person.shortName}`} description={data.summary} theme="bp">
+<Base title={`${highlight?.heading ?? data.cardTitle} · ${person.shortName}`} description={data.summary} theme="bp">
   <main class="page">
     <a href={highlight ? '/#research' : '/#experience'} class="back">← Voltar</a>
     <header class="page-head sky">
@@ -53,5 +53,10 @@ const { Content } = await render(publication);
     <article class="prose">
       <Content />
     </article>
+    <nav class="case-links page-next" aria-label="Próximos passos">
+      <a href={data.doi} class="more">Ler o artigo →</a>
+      <a href={person.cv.href} download={person.cv.filename} class="more">Descarregar CV →</a>
+      <a href="/#contact" class="more">Contacto →</a>
+    </nav>
   </main>
 </Base>

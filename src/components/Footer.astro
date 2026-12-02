@@ -22,6 +22,7 @@ const { feup = false } = Astro.props;
       <a href={`mailto:${person.email}`}>{person.email}</a>
       <a href={person.linkedin.href}>{person.linkedin.label}</a>
       <a href={person.github.href}>{person.github.label}</a>
+      <a href={person.cv.href} download={person.cv.filename}>Descarregar CV</a>
     </div>
   </div>
   <div class="foot2">

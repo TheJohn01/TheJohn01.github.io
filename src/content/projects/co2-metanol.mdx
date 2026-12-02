@@ -1,12 +1,18 @@
 ---
-title: Do CO2 capturado ao metanol
+title: Do CO₂ capturado a 69 t/dia de metanol, em Aspen Plus V15
 theme: tp
 order: 3
 tags: [Aspen Plus V15, Aprendizagem automática]
 status: Em curso
 art: plant
 artLabel: "Arte ASCII de uma maqueta de instalação: uma coluna de pratos (instalação 1), dois tanques (instalação 2), uma esfera que representa o modelo de aprendizagem automática e um permutador de placas (instalação 3), ligados por tubagens"
-summary: Três instalações simuladas em Aspen Plus V15 e integradas numa só unidade. Um modelo de aprendizagem automática treinado com os resultados vai alimentar um site onde qualquer alteração aos dados de entrada dá uma resposta fiável.
+summary: "Três instalações, a simular em Aspen Plus V15 e a integrar numa só unidade, para transformar CO₂ capturado em cerca de 69 t/dia de metanol. Está em curso: a captura com aminas está a ser preparada com quatro solventes, e o modelo de aprendizagem automática que vai dar respostas imediatas ainda é uma demonstração, treinada com dados sintéticos."
+role:
+  - "Reuni as reações e a cinética de quatro solventes de captura, com a fonte de cada parâmetro, e confirmei vários contra as correlações originais."
+  - "Estou a definir as bases de projeto e as correntes entre as três instalações."
+  - "Escrevi o código que gera os dados no Aspen e treina os modelos, testado com um Aspen simulado (33 testes)."
+  - "Reuni 31 medições publicadas de solubilidade de CO₂ em MEA para validar o modelo de captura."
+updated: 2026-11-26
 ---
 
 import Expert from '../../components/charts/Expert.astro';

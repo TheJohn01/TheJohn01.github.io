@@ -15,7 +15,7 @@ export const hero = {
   chip: 'Engenharia Química · Ponte de Lima e Porto',
   title: 'Modelo processos e depois confronto-os com a realidade.',
   intro:
-    'Estudante de Mestrado em Engenharia Química na FEUP. Simulo instalações em Aspen Plus, construo modelos em Python e procuro a energia que um processo deixa por aproveitar.',
+    'Estudante de Mestrado em Engenharia Química na FEUP. Simulo instalações em Aspen Plus, construo modelos em Python e procuro a energia que um processo deixa por aproveitar. Disponível a partir de meados de 2027, na região Norte.',
   artLabel:
     'Arte ASCII de cinco gotas com aspeto de vidro, de tamanhos bem diferentes: uma grande e quatro mais pequenas',
 } as const;
@@ -54,7 +54,7 @@ export const industryHighlight = {
     },
   ] satisfies CaseColumn[],
   tools: ['Power Apps', 'Power Automate', 'SharePoint'],
-  note: 'Carta de recomendação da Bondalti disponível a pedido.',
+  note: 'Detalhes sujeitos a acordo de confidencialidade. Carta de recomendação da Bondalti disponível a pedido.',
   artLabel:
     'Arte ASCII de uma instalação química genérica, com coluna, tanques, chaminé e um suporte de tubagens, e à frente uma consola que mostra um teste com caixas de verificação',
 } as const;

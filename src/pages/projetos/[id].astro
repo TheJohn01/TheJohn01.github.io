@@ -25,9 +25,10 @@ const { data } = project;
 const { Content } = await render(project);
 // Triple Point: instrumento mate, sem vidro nem gradiente; os outros designs têm o campo, as gotas e o vidro.
 const instrument = data.theme === 'tp';
+const updated = data.updated.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<Base title={`${data.title} — ${person.shortName}`} description={data.summary} theme={data.theme}>
+<Base title={`${data.title} · ${person.shortName}`} description={data.summary} theme={data.theme}>
   <main class="page">
     <a href="/#work" class="back">← Voltar aos projetos</a>
     <header class:list={['page-head', !instrument && 'sky']}>
@@ -48,6 +49,7 @@ const instrument = data.theme === 'tp';
         </div>
         <h1 class="page-title">{data.title}</h1>
         <p class="lede">{data.summary}</p>
+        <p class="page-updated">Atualizado em {updated}</p>
         {
           data.links.length > 0 && (
             <div class="case-links">
@@ -76,8 +78,21 @@ const instrument = data.theme === 'tp';
         </p>
       )
     }
+    {
+      data.role && (
+        <section class="prose">
+          <h2>O meu papel</h2>
+          <ul>{data.role.map((item) => <li>{item}</li>)}</ul>
+        </section>
+      )
+    }
     <article class="prose">
       <Content />
     </article>
+    <nav class="case-links page-next" aria-label="Próximos passos">
+      {data.links.map((link) => <a href={link.href} class="more">{link.label} →</a>)}
+      <a href={person.cv.href} download={person.cv.filename} class="more">Descarregar CV →</a>
+      <a href="/#contact" class="more">Contacto →</a>
+    </nav>
   </main>
 </Base>
