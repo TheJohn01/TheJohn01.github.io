@@ -45,7 +45,7 @@ const ogImage = new URL(site.ogImage.path, site.url).href;
     <meta property="og:image:alt" content={site.ogImage.alt} />
     <meta property="og:locale" content={site.locale} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={theme ? `/favicon-${theme}.svg` : '/favicon.svg'} type="image/svg+xml" />
     {/*
       Corre antes de a página aparecer:
       1. aplica o tema guardado (ou o do sistema), para não piscar em claro;
