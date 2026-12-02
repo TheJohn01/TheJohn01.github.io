@@ -948,7 +948,7 @@ pre {
 /* Cabeçalho de cada experiência: data, função e empresa à esquerda; logótipo à direita. */
 .tl-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
@@ -957,10 +957,14 @@ pre {
 }
 .tl-logo {
   flex: none;
-  width: auto;
-  height: 40px;
-  max-width: 128px;
-  object-fit: contain;
+  display: flex;
+}
+.dp .logo-dusk,
+.dp.dusk .logo-day {
+  display: none;
+}
+.dp.dusk .logo-dusk {
+  display: block;
 }
 .tl-body {
   flex: 1 1 auto;
@@ -999,7 +1003,7 @@ pre {
   gap: 8px;
 }
 .skill-emoji {
-  font-size: 18px;
+  font-size: 14px;
   line-height: 1;
 }
 .skill-group .tags {
@@ -1760,14 +1764,12 @@ pre {
     font-size: 18px;
     white-space: nowrap;
   }
-  /* No telemóvel, o logótipo passa para cima do texto, para não apertar o título. */
+  /* No telemóvel, o logótipo passa para baixo da empresa, para não apertar o título
+     e para o marcador da linha do tempo continuar alinhado com a data. */
   .tl-head {
     flex-direction: column;
-    gap: 8px;
-  }
-  .tl-logo {
-    order: -1;
-    height: 32px;
+    align-items: flex-start;
+    gap: 12px;
   }
   .hero {
     padding: 16px;
