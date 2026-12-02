@@ -12,7 +12,7 @@ interface Bar {
   /** Texto a mostrar em vez do número (ex.: "91–94"). */
   display?: string;
   secondDisplay?: string;
-  /** Incerteza (±), desenhada como bigode. */
+  /** Incerteza (±), desenhada como bigode. Com display (ex.: uma gama "3,5–4,0"), o ± não se escreve. */
   error?: number;
   /** Realça esta barra (as outras ficam mais discretas). */
   highlight?: boolean;
@@ -83,7 +83,7 @@ const summary = `${title}: ${bars
               {/* Com incerteza, o valor começa depois do fim do bigode, para não se sobrepor. */}
               <span class="bar-value" style={bar.error !== undefined ? `margin-left: ${pct(bar.error)}` : undefined}>
                 {show(bar.value, bar.display)}
-                {bar.error !== undefined && ` ± ${fmt(bar.error)}`}
+                {bar.error !== undefined && !bar.display && ` ± ${fmt(bar.error)}`}
               </span>
               {reference && <span class="bar-ref" style={`left: ${pct(reference.value)}`} />}
             </span>
@@ -122,7 +122,7 @@ const summary = `${title}: ${bars
           <th scope="row">{bar.label}</th>
           <td>
             {show(bar.value, bar.display)}
-            {bar.error !== undefined && ` ± ${fmt(bar.error)}`}
+            {bar.error !== undefined && !bar.display && ` ± ${fmt(bar.error)}`}
           </td>
           {series && <td>{bar.second !== undefined ? show(bar.second, bar.secondDisplay) : '—'}</td>}
         </tr>

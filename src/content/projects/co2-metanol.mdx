@@ -6,15 +6,16 @@ tags: [Aspen Plus V15, Aprendizagem automática]
 status: Em curso
 art: plant
 artLabel: "Arte ASCII de uma maqueta de instalação: uma coluna de pratos (instalação 1), dois tanques (instalação 2), uma esfera que representa o modelo de aprendizagem automática e um permutador de placas (instalação 3), ligados por tubagens"
-summary: "Três instalações, a simular em Aspen Plus V15 e a integrar numa só unidade, para transformar CO₂ capturado em cerca de 69 t/dia de metanol. Está em curso: a captura com aminas está a ser preparada com quatro solventes, e o modelo de aprendizagem automática que vai dar respostas imediatas ainda é uma demonstração, treinada com dados sintéticos."
+summary: "Três instalações, a simular em Aspen Plus V15 e a integrar numa só unidade, para transformar CO₂ capturado em cerca de 69 t/dia de metanol. A captura com MEA já corre: retém 90 % do CO₂ com 3,72 GJ por tonelada, dentro da gama típica de 3,5 a 4,0, com o reciclo de solvente ainda por fechar. O modelo de aprendizagem automática ainda é uma demonstração, treinada com dados sintéticos."
 role:
   - "Reuni as reações e a cinética de quatro solventes de captura, com a fonte de cada parâmetro, e confirmei vários contra as correlações originais."
   - "Estou a definir as bases de projeto e as correntes entre as três instalações."
   - "Escrevi o código que gera os dados no Aspen e treina os modelos, testado com um Aspen simulado (33 testes)."
-  - "Reuni 31 medições publicadas de solubilidade de CO₂ em MEA para validar o modelo de captura."
-updated: 2026-11-26
+  - "Montei em Aspen Plus V15 o ciclo de captura com MEA (absorvedor, lavagem com água e stripper) e fi-lo convergir, com o balanço de massa fechado a menos de 1 kg/h em 92 t/h."
+updated: 2026-12-02
 ---
 
+import BarChart from '../../components/charts/BarChart.astro';
 import Expert from '../../components/charts/Expert.astro';
 import Flow from '../../components/charts/Flow.astro';
 import LineChart from '../../components/charts/LineChart.astro';
@@ -28,10 +29,10 @@ Transformar CO₂ capturado de gases de combustão em metanol, um combustível e
     { title: 'Gases de combustão', text: '842 kmol/h, com 12,5 % de CO₂, a cerca de 40 °C e 1,1 bar.' },
     { title: '1. Captura de CO₂', text: 'Com aminas: retém 90 % do CO₂ e entrega-o a 55 bar e 40 °C, com pelo menos 99,5 % de pureza.' },
     { title: '3. Síntese de metanol', text: 'Recebe o H₂ da instalação 2 (13,7 t/dia). Reator com catalisador de cobre a 220–250 °C e 50–70 bar; o gás que não reage volta ao reator.' },
-    { title: 'Metanol', text: 'Cerca de 69 t/dia, com pureza acima de 99,8 %, depois de destilado.' },
+    { title: 'Metanol', text: 'Cerca de 69 t/dia, destilado até pelo menos 99,85 % (grau IMPCA).' },
   ]}
   links={['CO₂ diluído', 'CO₂ · 100 t/dia', 'metanol bruto']}
-  loop="O vapor gerado no arrefecimento do reator de metanol pode aquecer parte do reboiler da captura: é a principal ligação de calor entre as instalações."
+  loop="O vapor gerado no arrefecimento do reator de metanol pode aquecer parte do reboiler da captura: é a principal ligação de calor entre as instalações. No estudo de referência (Van-Dal e Bouallou, 2013) cobre 36 %; o resto vem de vapor externo ou de uma bomba de calor alimentada pelo calor do eletrolisador, a 50–80 °C."
   caption="O caminho do CO₂ pelas instalações. A instalação 2 produz o hidrogénio em paralelo, por eletrólise (cerca de 32 MW de eletricidade) ou por reforma de biometano, e entrega-o à síntese a 55 bar e 40 °C."
 />
 
@@ -48,7 +49,8 @@ A base de projeto é capturar 100 t de CO₂ por dia, com 90 % de captura, e pro
 | CO₂ no gás de combustão | 105,2 kmol/h | 94,7 ÷ 0,90 |
 | Gás de combustão (12,5 % de CO₂) | 842 kmol/h | 105,2 ÷ 0,125 |
 | H₂ necessário (H₂/CO₂ = 3) | 284,0 kmol/h = 13,7 t/dia | 3 × 94,7 |
-| Metanol (95 % de conversão global do CO₂) | 69 t/dia, pureza > 99,8 % (m/m) | 2 272 kmol/dia × 0,95 × 32,04 |
+| Metanol (95 % de conversão global do CO₂) | 69 t/dia, ≥ 99,85 % m/m em base seca (grau IMPCA) | 2 272 kmol/dia × 0,95 × 32,04 |
+| O₂ coproduzido pela eletrólise | ≈ 109 t/dia | 142 kmol/h × 32,0 |
 | Pressão do circuito de síntese | 50 bar no separador de alta pressão | — |
 
 **Especificação das correntes entre instalações (proposta, em rascunho)**
@@ -61,7 +63,9 @@ A base de projeto é capturar 100 t de CO₂ por dia, com 90 % de captura, e pro
 | O₂ | ≤ 10 ppm mol (como a especificação Northern Lights) | ≤ 10 ppm mol |
 | Outros | N₂ + Ar ≤ 0,1 %; enxofre ≤ 0,1 ppm; amina ≤ 10 ppm | CH₄ ≤ 0,5 % na rota de reforma |
 
-A 55 bar e 40 °C o CO₂ está acima da temperatura crítica (31 °C), por isso não condensa. O O₂ é o maior risco para o catalisador de Cu/ZnO, daí o mesmo limite nas duas correntes. Com 56 kWh/kg ao nível da instalação (valor de projeto, entre os 54,5 do REFHYNE II e o máximo de 58,4 de Sines), o eletrolisador PEM precisa de cerca de 32 MW, entre 30 e 33 MW na gama de 53 a 58 kWh/kg. Decisões em aberto: secar ou não o CO₂ (0,1 % ou 30 ppm de água), a pressão de síntese (50 a 70 bar), o destino do CO₂ da rota de reforma e a origem do biometano (rede com certificados ou produção própria).
+A 55 bar e 40 °C o CO₂ está acima da temperatura crítica (31 °C), por isso não condensa. O O₂ é o maior risco para o catalisador de Cu/ZnO, daí o mesmo limite nas duas correntes. Com 56 kWh/kg ao nível da instalação (valor de projeto, entre os 54,5 do REFHYNE II e o máximo de 58,4 de Sines), o eletrolisador PEM precisa de cerca de 32 MW, entre 30 e 33 MW na gama de 53 a 58 kWh/kg. Decisões em aberto: secar ou não o CO₂ (só com separadores, a 40 °C, fica com cerca de 0,3 % de água, acima do limite de 0,1 %; secar exige TEG ou peneiro molecular), a pressão de síntese (50 a 70 bar), o destino do CO₂ da rota de reforma (a reforma do biometano gera cerca de 118,6 kmol/h de CO₂, 125 % do que o metanol precisa, por isso a pergunta passa a ser o que fazer ao excedente) e a origem do biometano (rede com certificados ou produção própria).
+
+Na síntese, com só CO₂ e H₂ (H₂/CO₂ = 3), o equilíbrio limita o rendimento por passagem a cerca de 26 % a 250 °C e 70 bar (Cui e Kær, 2019). Por isso o gás que não reage volta ao reator (razão de reciclo de 3 a 5, com uma purga de 0,1 a 0,5 % para os inertes), e um resultado acima de cerca de 35 % por passagem é suspeito.
 
 A instalação real mais parecida é a de Kassø (Dinamarca, desde 2025), que faz 42 000 t/ano de metanol com CO₂ biogénico e H₂ de eletrólise. Este projeto, com cerca de 25 000 t/ano, tem cerca de 60 % dessa escala.
 
@@ -73,14 +77,14 @@ Os gases de combustão passam numa coluna (o absorvedor) onde uma solução de a
 
 <Flow
   steps={[
-    { title: 'Absorvedor, cerca de 40 °C', text: 'A amina fria absorve o CO₂ dos gases de combustão; o gás limpo sai pelo topo, depois de uma lavagem com água que retém a amina.' },
-    { title: 'Permutador rico/pobre', text: 'O solvente carregado aquece com o calor do solvente regenerado que volta.' },
-    { title: 'Stripper, 115–120 °C', text: 'A 1,5–2,0 bar, o calor do reboiler liberta o CO₂ quase puro e regenera a amina.' },
+    { title: 'Absorvedor T-100', text: 'A amina a 40 °C absorve o CO₂ do gás, que entra a 1,2 bar; o gás limpo passa por uma lavagem com água (T-101) que retém a amina.' },
+    { title: 'Permutador H-101', text: 'O solvente carregado aquece de 48 para 100 °C com o calor do solvente regenerado que volta.' },
+    { title: 'Stripper T-102', text: 'A 1,8 bar, com o fundo a 120 °C, o calor do reboiler liberta o CO₂ quase puro e regenera a amina.' },
     { title: 'Compressão', text: 'Vários andares com arrefecimento intermédio e remoção de água, até 55 bar e 40 °C.' },
   ]}
   links={['solvente rico em CO₂', 'solvente rico, pré-aquecido', 'CO₂ e vapor de água']}
   loop="O solvente regenerado volta pelo permutador e por um arrefecedor ao absorvedor; repõe-se a água e a amina que se perdem."
-  caption="O ciclo de captura com aminas. O reboiler do stripper precisa de cerca de 4,2 MW a 3,6 GJ por tonelada de CO₂."
+  caption="O ciclo de captura com aminas, com os nomes dos blocos do fluxograma do Aspen. Temperaturas e pressões dos resultados do Aspen Plus V15 de 1 de dezembro de 2026."
 />
 
 Estou a comparar quatro solventes, construídos por esta ordem, cada um a partir do anterior:
@@ -105,19 +109,75 @@ Antes de simular, reuni as reações e a cinética de cada solvente, com a fonte
 
 O CESAR1 (cerca de 3 M de AMP e 1,5 M de PZ, ou 27 % e 13 % m/m) não traz reações novas: junta os esquemas do AMP e da piperazina. O que falta são os parâmetros de interação AMP–PZ, por isso o equilíbrio da mistura é validado antes de construir as colunas.
 
-**Modelo termodinâmico:** ENRTL-RK com componentes verdadeiros, CO₂, N₂ e O₂ como componentes de Henry. A Chemistry tem todas as reações iónicas em equilíbrio, para as propriedades; o conjunto REAC-DIST do RadFrac rate-based tem as reações rápidas em equilíbrio e os passos limitantes como pares cinéticos, direta e inversa, com filme líquido discretizado com reação.
+**Modelo termodinâmico:** ENRTL-RK com componentes verdadeiros, CO₂, N₂ e O₂ como componentes de Henry. A Chemistry tem todas as reações iónicas em equilíbrio, para as propriedades; um só conjunto REAC-DIST (R-MEA) serve as três colunas da captura, com as reações rápidas em equilíbrio e os passos limitantes como pares cinéticos, direta e inversa, e filme líquido discretizado com reação (5 pontos para convergir, 10 para os resultados).
 
-**Parâmetros cinéticos diretos** (lei de potência, base molaridade, k em m³/(kmol·s)):
+**Parâmetros cinéticos diretos** (lei de potência). As constantes do MEA estão em base mole-gamma (atividade), como no exemplo atual do Aspen, e não se misturam com valores em base molaridade:
 
-| Reação | k | E | Fonte | Verificação |
-|---|---|---|---|---|
-| CO₂ + OH⁻ → HCO₃⁻ | 4,32 × 10¹³ | 55,46 kJ/mol | Pinsent et al. (1956) | +1,5 % a 25 °C face à correlação original |
-| MEA + CO₂ + H₂O → MEACOO⁻ + H₃O⁺ | 9,77 × 10¹⁰ | 41,26 kJ/mol | Hikita et al. (1977) | +2,4 % a 25 °C |
-| AMP + CO₂ + H₂O → AMPH⁺ + HCO₃⁻ | 1,77 × 10¹⁰ | 42,8 kJ/mol | Ajuste meu aos 4 pontos de Saha et al. (1995) | resíduos abaixo de 1 % |
-| MDEA + CO₂ + H₂O → MDEAH⁺ + HCO₃⁻ | 4,01 × 10⁸ | 44,9 kJ/mol | Ko e Li (2000) | — |
-| PZ + CO₂ + H₂O → PZCOO⁻ + H₃O⁺ | 4,14 × 10¹⁰ | 33,6 kJ/mol | Bishnoi e Rochelle (2000) | a partir do valor a 25 °C |
+| Reação | Base | k | E | Fonte | Verificação |
+|---|---|---|---|---|---|
+| CO₂ + OH⁻ → HCO₃⁻ | mole-gamma | 1,33 × 10¹⁷ | 55,47 kJ/mol | Cownden e Lucquiaud (2026), via o exemplo MEA do Aspen | — |
+| MEA + CO₂ + H₂O → MEACOO⁻ + H₃O⁺ | mole-gamma, expoente 0 na água | 3,02 × 10¹⁴ | 41,26 kJ/mol | Cownden e Lucquiaud (2026), via o exemplo MEA do Aspen | — |
+| AMP + CO₂ + H₂O → AMPH⁺ + HCO₃⁻ | molaridade, m³/(kmol·s) | 1,77 × 10¹⁰ | 42,8 kJ/mol | Ajuste meu aos 4 pontos de Saha et al. (1995) | resíduos abaixo de 1 % |
+| MDEA + CO₂ + H₂O → MDEAH⁺ + HCO₃⁻ | molaridade, m³/(kmol·s) | 4,01 × 10⁸ | 44,9 kJ/mol | Ko e Li (2000) | — |
+| PZ + CO₂ + H₂O → PZCOO⁻ + H₃O⁺ | molaridade, m³/(kmol·s) | 4,14 × 10¹⁰ | 33,6 kJ/mol | Bishnoi e Rochelle (2000) | a partir do valor a 25 °C |
 
-As reações inversas do MEA não estão confirmadas numa fonte aberta: vêm do ficheiro de exemplo do Aspen. O ajuste do AMP termina a 318 K, por isso no stripper (cerca de 393 K) é uma extrapolação.
+**Reações inversas do MEA.** A do bicarbonato vem de Luo e Wang (2017): 6,63 × 10¹⁶ e 107,24 kJ/mol. Para a do carbamato, Luo e Wang usam uma constante no absorvedor e outra no stripper; como o projeto usa um só conjunto de reações, ajustei uma constante única (1,27 × 10²⁷ e 90,24 kJ/mol), que fica entre 0,67 e 1,69 vezes as originais de 40 a 120 °C. Aceita-se se, no caso base, mudar o reboiler menos de 1 % e a captura menos de 0,5 pontos face às duas constantes originais. O ajuste do AMP termina a 318 K, por isso no stripper (cerca de 393 K) é uma extrapolação.
+
+</Expert>
+
+## Primeiros resultados: captura com MEA
+
+A 1 de dezembro de 2026, o ciclo de captura com MEA a 30 % convergiu em Aspen Plus V15. Retém 90 % do CO₂ do gás e gasta 3,72 GJ de calor por tonelada de CO₂, dentro da gama típica do MEA. O CO₂ sai do stripper com 99,99 % de pureza em base seca, acima dos 99,5 % pedidos pela síntese de metanol.
+
+O reciclo do solvente ainda está aberto: o solvente que entra no absorvedor está fixo, e o que sai do stripper ainda não volta a ele. Fechá-lo é o próximo passo.
+
+<BarChart
+  title="Calor gasto no reboiler por tonelada de CO₂ capturado"
+  unit="GJ/t"
+  bars={[
+    { label: 'Este modelo (MEA 30 %, Aspen)', value: 3.72, highlight: true },
+    { label: 'MEA 30 %, gama típica', value: 3.75, error: 0.25, display: '3,5–4,0' },
+    { label: 'CESAR1 na instalação piloto TCM (97–99 % de captura)', value: 3.475, error: 0.065, display: '3,41–3,54' },
+  ]}
+  caption="Consumo específico do reboiler. Fonte: resultados do Aspen Plus V15 de 1 de dezembro de 2026, com o reciclo ainda aberto; gama do MEA do manual do projeto (§1.12); CESAR1 de Hume et al. (2021)."
+/>
+
+<Expert>
+
+**Indicadores face aos alvos** (Aspen Plus V15, 1 de dezembro de 2026, circuito aberto):
+
+| Indicador | Resultado | Alvo ou gama típica | Estado |
+|---|---|---|---|
+| Captura de CO₂ (FEED → PURGA) | 90,1 % | ≥ 90 % | Cumpre |
+| Consumo específico do reboiler | 3,72 GJ/t (4,25 MW) | 3,5–4,0 GJ/t | Cumpre |
+| Rich loading (S04) | 0,499 mol/mol | 0,45–0,52 | Cumpre |
+| Lean loading (S02, fixo) | 0,200 mol/mol | 0,18–0,25 | Cumpre |
+| Lean loading à saída do stripper (S13) | 0,205 mol/mol | igual a S02 | Difere: fecha com o reciclo |
+| L/G mássico (S02 / S01) | 2,70 kg/kg | ≈ 2,7 | Cumpre |
+| Pureza do CO₂ em S14, base seca | 99,99 % mol | ≥ 99,5 % | Cumpre |
+| MEA no gás tratado (PURGA) | 0,23 kg/h | < 1 kg/h | Cumpre |
+| Balanço de massa global | −0,83 kg/h em 92 t/h | ≈ 0 | Cumpre |
+| Gás no topo do absorvedor (S03) | 66,7 °C | 45–60 °C | Alta: a confirmar no perfil de temperatura |
+| H-101, diferença de temperatura no extremo frio | 16,6 °C | 10 °C | Difere: rever a especificação do bloco |
+
+O CO₂ absorvido no T-100 é o mesmo do lado do gás e do lado do líquido (94,83 kmol/h), e o libertado no T-102 também (93,34 kmol/h). A diferença de 1,49 kmol/h entre os dois vem do lean loading: S02 está fixo em 0,200 e o stripper regenera até 0,205. A especificação LEAN, que ajusta o reboiler, iguala-os quando o reciclo fechar.
+
+**Correntes principais** (nomes do fluxograma do Aspen):
+
+| Corrente | De → para | T (°C) | P (bar) | Caudal (kg/h) | CO₂ aparente (kmol/h) |
+|---|---|---|---|---|---|
+| FEED | gás de combustão → K-100 | 40,0 | 1,0 | 24 900 | 105,4 |
+| S01 | H-100 → T-100 | 40,0 | 1,2 | 24 900 | 105,4 |
+| S02 | solvente pobre → T-100 | 40,0 | 1,2 | 67 348 | 63,4 |
+| S03 | T-100 → lavagem T-101 | 66,7 | 1,17 | 22 862 | 10,5 |
+| S04 | solvente rico, T-100 → P-101 | 47,5 | 1,2 | 69 386 | 158,2 |
+| S08 | H-101 → T-102 | 100,4 | 2,9 | 69 386 | 158,2 |
+| S13 | solvente pobre, T-102 → P-102 | 120,4 | 1,8 | 65 204 | 64,8 |
+| S14 | CO₂ produto, T-102 → compressão | 40,0 | 1,8 | 4 182 | 93,3 |
+| PURGA | gás tratado, T-101 → atmosfera | 41,0 | 1,15 | 20 625 | 10,4 |
+| BLEED | água recuperada na lavagem → solvente | 53,2 | 1,2 | 2 237 | 0,09 |
+
+O CO₂ aparente inclui o que está ligado como carbamato, bicarbonato e carbonato. Ainda não estão no fluxograma: a reposição de MEA (MAKEUP-AMINE, cerca de 6,7 kg/h a 1,6 kg por tonelada de CO₂), o condensado da compressão (COND-COMP) e o CO₂ comprimido a 55 bar (CO2-PROD). Sem secagem, o CO2-PROD fica com cerca de 0,3 % de água, acima do limite de 0,1 %.
 
 </Expert>
 
@@ -128,7 +188,7 @@ Uma simulação rigorosa das colunas pode demorar minutos por caso. Para que qua
 <Flow
   steps={[
     { title: 'Aspen Plus V15', text: 'Ciclo de captura completo, com a captura fixa em 90 %.' },
-    { title: 'Campanha de dados', text: '150 casos de treino e 25 de validação, sorteados à parte; corre sozinha e só guarda os casos que convergem com balanços certos.' },
+    { title: 'Campanha de dados', text: '150 casos de treino e pelo menos 50 de validação, sorteados à parte; corre sozinha e só guarda os casos que convergem com balanços certos.' },
     { title: 'Modelo', text: 'Aprende a relação entre entradas e resultados; só é aceite com erro até 3 % no calor do reboiler.' },
     { title: 'Aplicação web', text: 'Previsão imediata com intervalo de incerteza, só dentro da gama simulada.' },
   ]}
@@ -149,7 +209,7 @@ As entradas são o teor de CO₂ que fica no solvente regenerado, a pressão do 
 
 - **Campanha:** hipercubo latino com sementes diferentes para treino e validação, ordenado por proximidade para cada caso partir de uma solução semelhante; automação do Aspen por COM; repetição após falha; filtros de qualidade (captura de 0,900 e erro de balanço de CO₂ abaixo de 1 %); retoma depois de uma interrupção.
 - **Modelo:** um processo gaussiano por saída, kernel de Matérn (ν = 2,5) com ruído branco.
-- **Aceitação:** erro médio no consumo do reboiler até 3 % e cobertura dos intervalos de 95 % de pelo menos 80 %, nos casos de validação.
+- **Aceitação:** erro médio no consumo do reboiler até 3 % e cobertura dos intervalos de 95 % de pelo menos 80 %, nos casos de validação. São pelo menos 50 porque, com 25, uma cobertura de 0,84 não se distingue de 0,95.
 - **Na aplicação:** sem extrapolação fora da gama simulada; aviso quando um ponto está longe dos dados de treino ou tem incerteza muito acima do habitual (zonas onde o Aspen não convergiu).
 
 </Expert>
@@ -158,8 +218,8 @@ As entradas são o teor de CO₂ que fica no solvente regenerado, a pressão do 
 
 <Flow
   steps={[
-    { title: '0. Bases e interfaces', text: 'Caudais e especificação das correntes entre instalações; cinco decisões em aberto.', status: 'em curso' },
-    { title: '1. Captura de CO₂', text: 'Cinética dos quatro solventes reunida; MEA no primeiro passo, as propriedades.', status: 'em curso' },
+    { title: '0. Bases e interfaces', text: 'Caudais e especificação das correntes entre instalações; decisões ainda em aberto, como secar o CO₂.', status: 'em curso' },
+    { title: '1. Captura de CO₂', text: 'MEA: ciclo convergido com o reciclo aberto (90 %, 3,72 GJ/t); falta fechá-lo, comprimir o CO₂ e passar aos outros três solventes.', status: 'em curso' },
     { title: '2. Produção de H₂', text: 'Eletrólise e reforma de biometano.', status: 'por fazer' },
     { title: '3. Síntese de metanol', text: 'Reator, reciclo de gás e destilação.', status: 'por fazer' },
   ]}
@@ -173,17 +233,17 @@ As entradas são o teor de CO₂ que fica no solvente regenerado, a pressão do 
     { title: '6. Modelos', text: 'Código pronto; o modelo atual é de demonstração.', status: 'por fazer' },
     { title: '7. Aplicação web', text: 'Protótipo pronto; publica-se no fim.', status: 'por fazer' },
   ]}
-  caption="Com as três instalações prontas, as fases seguem por ordem, cada uma depois de a anterior cumprir o seu critério de passagem. Estado a 26 de novembro de 2026; ao todo, 18 a 25 semanas."
+  caption="Com as três instalações prontas, as fases seguem por ordem, cada uma depois de a anterior cumprir o seu critério de passagem. Estado a 2 de dezembro de 2026; ao todo, 18 a 25 semanas."
 />
 
-O modelo que está hoje na aplicação é de demonstração, treinado com dados sintéticos. Por isso esta página ainda não mostra resultados: chegam quando as simulações estiverem concluídas.
+Os resultados da captura acima são do Aspen. O modelo que está hoje na aplicação continua a ser de demonstração, treinado com dados sintéticos: os modelos reais chegam com a campanha de dados, depois de as instalações estarem concluídas.
 
 <Expert>
 
-**Os dados contra os quais vou validar o modelo termodinâmico.** Antes de construir as colunas, o ENRTL-RK tem de reproduzir a pressão parcial de CO₂ sobre MEA a 30 % medida por Wagner et al. (2013). Critério de aceitação: desvio relativo médio absoluto (AARD) até 30 %, sem viés sistemático numa isotérmica inteira. Como referência, o modelo UNIQUAC estendido de Aronu et al. (2011) tem 24,3 %. Depois, o ciclo completo com MEA a 30 % tem de cair nos valores típicos (3,5–4,0 GJ/t de CO₂, lean loading 0,20–0,25, rich loading 0,45–0,50 mol/mol, stripper a 1,5–2,0 bar) e é comparado com o modelo aberto de Cownden e Lucquiaud (2026).
+**Validação do modelo termodinâmico.** O ENRTL-RK tem de reproduzir a pressão parcial de CO₂ sobre MEA a 30 % medida por Aronu et al. (2011), de 40 a 120 °C. Critério de aceitação: desvio relativo médio absoluto (AARD) até 15 %, sem viés sistemático numa isotérmica inteira. O critério anterior, 30 %, era folgado: os melhores modelos eNRTL publicados chegam a 7,63 % para MEA (Luo e Wang, 2017). Entre laboratórios, as medições a 40 °C diferem cerca de ±30 %, e há poucos dados com loading abaixo de 0,15 a 100–120 °C. O gráfico mostra outro conjunto publicado que cobre as mesmas condições. Depois, o ciclo completo com MEA a 30 % tem de cair nos valores típicos (3,5–4,0 GJ/t de CO₂, lean loading 0,20–0,25, rich loading 0,45–0,50 mol/mol, stripper a 1,5–2,0 bar) e é comparado com o modelo aberto de Cownden e Lucquiaud (2026).
 
 <LineChart
-  title="Solubilidade de CO₂ em MEA a 30 % (dados de validação)"
+  title="Solubilidade de CO₂ em MEA a 30 % (dados publicados)"
   xLabel="Loading (mol CO₂/mol MEA)"
   yLabel="Pressão parcial de CO₂ (kPa)"
   xDomain={[0, 0.6]}
@@ -197,6 +257,6 @@ O modelo que está hoje na aplicação é de demonstração, treinado com dados 
   caption="31 medições de Wagner et al. (2013), J. Chem. Eng. Data 58, 883–895, via o arquivo ThermoML do NIST. Cobrem o fundo do absorvedor (40 °C, loading rico) e o stripper (120 °C, loading pobre)."
 />
 
-**Próximas fases:** simular as instalações de hidrogénio e de metanol; integrar o calor entre elas (o reator de metanol, com camisa de água em ebulição a 220–250 °C, gera vapor que pode servir o reboiler do stripper); e encadear os três modelos pelas correntes de interface, com propagação da incerteza por Monte Carlo.
+**Próximas fases:** fechar o reciclo da captura com MEA e acrescentar a compressão, a desoxigenação e a secagem do CO₂; simular as instalações de hidrogénio e de metanol; integrar o calor entre elas (o reator de metanol, com camisa de água em ebulição a 220–250 °C, gera vapor que pode servir o reboiler do stripper); e encadear os três modelos pelas correntes de interface, com propagação da incerteza por Monte Carlo.
 
 </Expert>
