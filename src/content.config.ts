@@ -20,6 +20,8 @@ const projects = defineCollection({
     title: z.string(),
     /** Ordem na página inicial (1 aparece primeiro). */
     order: z.number().int(),
+    /** Design da página do projeto: 'tp' Triple Point, 'bp' Bubblepoint. Sem ele, Dewpoint. */
+    theme: z.enum(['tp', 'bp']).optional(),
     /** Etiquetas mostradas em maiúsculas por cima do título. */
     tags: z.array(z.string()).min(1),
     status: z.enum(['Publicado', 'Em curso']),

@@ -2,6 +2,10 @@
 // Estrutura comum a todas as páginas: <head>, cabeçalho, rodapé e scripts.
 import '@fontsource-variable/figtree';
 import '@fontsource-variable/jetbrains-mono';
+// Triple Point (páginas de projeto). Só são descarregadas nas páginas que as usam.
+import '@fontsource-variable/instrument-sans';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
 import BackToTop from '../components/BackToTop.astro';
 import Footer from '../components/Footer.astro';
@@ -13,15 +17,17 @@ interface Props {
   description?: string;
   /** Páginas de trabalho (ex.: estudos) que os motores de busca não devem indexar. */
   noindex?: boolean;
+  /** Design da página: 'bp' Bubblepoint (académico), 'tp' Triple Point (projetos). Sem ele, Dewpoint. */
+  theme?: 'bp' | 'tp' | undefined;
 }
 
-const { title = site.title, description = site.description, noindex = false } = Astro.props;
+const { title = site.title, description = site.description, noindex = false, theme } = Astro.props;
 const pageUrl = new URL(Astro.url.pathname, site.url).href;
 const ogImage = new URL(site.ogImage.path, site.url).href;
 ---
 
 <!doctype html>
-<html lang={site.lang} class="dp">
+<html lang={site.lang} class:list={['dp', theme]} data-design={theme ?? 'dp'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,7 +49,8 @@ const ogImage = new URL(site.ogImage.path, site.url).href;
     {/*
       Corre antes de a página aparecer:
       1. aplica o tema guardado (ou o do sistema), para não piscar em claro;
-      2. esconde a arte ASCII até o script da animação arrancar (no máximo 3 s).
+      2. esconde a arte ASCII até o script da animação arrancar (no máximo 3 s);
+      3. só desvanece entre páginas de design diferente (data-design: Dewpoint, Bubblepoint, Triple Point).
       Fica em JavaScript simples porque tem de ser executado já, sem passar pelo build.
     */}
     <script is:inline>
@@ -62,6 +69,15 @@ const ogImage = new URL(site.ogImage.path, site.url).href;
             }, 3000);
           }
         } catch (e) {}
+        addEventListener('pagereveal', function (e) {
+          var design = root.getAttribute('data-design');
+          var previous = null;
+          try {
+            previous = sessionStorage.getItem('dp-design');
+            sessionStorage.setItem('dp-design', design);
+          } catch (err) {}
+          if (e.viewTransition && previous === design) e.viewTransition.skipTransition();
+        });
       })();
     </script>
   </head>
@@ -71,7 +87,7 @@ const ogImage = new URL(site.ogImage.path, site.url).href;
       <slot />
     </div>
     <BackToTop />
-    <Footer />
+    <Footer feup={theme === 'bp'} />
     <script>
       import '../scripts/main';
     </script>
