@@ -9,7 +9,27 @@
    ========================================================= */
 
 /* ---------- 1. Tokens ---------- */
+/* Posição da luz no rebordo do vidro (animável, por isso registada). */
+@property --lx {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 22%;
+}
+@property --ly {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
 .dp {
+  /* Vidro líquido, grão do céu e movimento (README do Dewpoint, dezembro de 2026). */
+  --glass-blur: 14px;
+  --glass-refraction: 32px;
+  --grain-opacity: 0.08;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Uma só mola para todos os movimentos: assenta em 500 ms, com cerca de 12 % de ressalto. */
+  --ease-spring: linear(0, 0.021, 0.078, 0.161, 0.261, 0.37, 0.482, 0.591, 0.695, 0.789, 0.872, 0.942, 1, 1.046, 1.081, 1.105, 1.119, 1.126, 1.126, 1.12, 1.112, 1.1, 1.087, 1.072, 1.058, 1.045, 1.032, 1.021, 1.012, 1.003, 0.997, 0.992, 0.988, 0.986, 0.984, 0.984, 0.984, 0.985, 0.987, 0.988, 1);
+  --dur-press: 160ms;
+  --dur-move: 500ms;
   /* Largura: cresce com o ecrã até 1600 px. Os valores fluidos têm o mínimo de hoje até 1280 px. */
   --page-max: 1600px;
   --gutter: clamp(48px, 4vw, 80px);
@@ -73,9 +93,14 @@
   --chart-3: #9a58cc;
   color-scheme: dark;
 }
-/* O modo escuro mantém o gradiente e a linha de progresso de sempre. */
+/* Campo de céu no modo escuro: azure em cima à esquerda, aqua à direita, sky-200 em baixo, sobre ground. */
 .dp.dusk .hero {
-  background: linear-gradient(160deg, var(--azure) 0%, var(--aqua) 38%, var(--sky-200) 72%, var(--ground) 100%);
+  background: var(--ground);
+}
+.dp.dusk .hero::before {
+  background: radial-gradient(60% 62% at 8% 8%, var(--azure) 0 34%, transparent 74%),
+    radial-gradient(45% 50% at 80% 42%, var(--aqua) 0 14%, transparent 70%),
+    radial-gradient(55% 50% at 45% 102%, var(--sky-200), transparent 72%);
 }
 .dp.dusk .progress {
   background: var(--azure);
@@ -216,7 +241,7 @@ pre {
   box-shadow: var(--shadow-gloss), var(--shadow-dew);
 }
 .btn-primary {
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform var(--dur-move) var(--ease-spring), filter 0.2s ease;
 }
 .btn-primary:hover {
   transform: translateY(-1px);
@@ -229,7 +254,14 @@ pre {
   border: 1px solid var(--line);
 }
 .btn-secondary {
-  transition: background-color 0.2s ease;
+  transition: transform var(--dur-move) var(--ease-spring), background-color 0.2s ease;
+}
+/* Carregar: o botão cede para 94 % em 160 ms e volta com a mola. */
+.btn:active,
+.theme-btn:active,
+.totop:active {
+  transform: scale(0.94);
+  transition-duration: var(--dur-press);
 }
 .btn-secondary:hover {
   background-color: var(--sky-200);
@@ -250,7 +282,7 @@ pre {
   border: 1px solid var(--hairline);
 }
 .lift {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform var(--dur-move) var(--ease-spring), box-shadow var(--dur-move) ease;
 }
 .lift:hover {
   transform: translateY(-4px);
@@ -387,7 +419,7 @@ pre {
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: transform var(--dur-move) var(--ease-spring), background-color 0.2s ease;
 }
 .theme-btn:hover {
   background-color: var(--sky-200);
@@ -420,25 +452,74 @@ pre {
 .hero {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   border-radius: 40px;
   padding: 48px;
-  background: linear-gradient(160deg, var(--deep) 0%, var(--azure) 55%, var(--aqua) 100%);
+  background: var(--azure);
   box-shadow: var(--shadow-float);
   display: flex;
   flex-wrap: wrap;
   gap: 32px;
   align-items: stretch;
 }
+/* Campo de céu: três poças suaves por baixo de um grão fino, a derivar devagar (24 s, ida e volta).
+   É o único gradiente do sistema. Modo claro: deep em cima à esquerda, azure ao meio, aqua em baixo à direita. */
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.hero::before {
+  inset: -12%;
+  z-index: -2;
+  background: radial-gradient(55% 60% at 10% 8%, var(--deep) 0 32%, transparent 72%),
+    radial-gradient(50% 60% at 90% 88%, var(--aqua) 0 22%, transparent 72%),
+    radial-gradient(40% 45% at 60% 55%, var(--azure), transparent 70%);
+  animation: sky-drift 24s ease-in-out infinite alternate;
+}
+.hero::after {
+  inset: 0;
+  z-index: -1;
+  background: var(--grain);
+  opacity: var(--grain-opacity);
+}
+@keyframes sky-drift {
+  to {
+    transform: translate(-3%, 2%) scale(1.06) rotate(2deg);
+  }
+}
 .par {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
+/* Gotas-lente: discos sem enchimento, com rebordo, um brilho e lentamente a "condensar" (9 s, desfasadas).
+   No Chromium, o script liquid-glass.ts faz cada uma ampliar o que está por baixo. */
 .drop {
   position: absolute;
   border-radius: 999px;
-  background: var(--glass);
-  box-shadow: var(--shadow-gloss);
+  box-shadow: var(--shadow-gloss), inset 0 0 0 1px var(--glass-rim);
+  backdrop-filter: blur(1px) brightness(1.12);
+  animation: bead 9s ease-in-out infinite alternate;
+}
+.drop::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  top: 12%;
+  width: 34%;
+  height: 22%;
+  border-radius: 999px;
+  background: var(--glass-rim);
+}
+@keyframes bead {
+  from {
+    transform: translateY(0) scale(0.94);
+  }
+  to {
+    transform: translateY(6px) scale(1);
+  }
 }
 .drop-1 {
   left: 46%;
@@ -451,29 +532,14 @@ pre {
   bottom: 34px;
   width: 28px;
   height: 28px;
+  animation-delay: -3s;
 }
 .drop-3 {
   left: 22px;
   bottom: 22px;
   width: 14px;
   height: 14px;
-}
-.glint {
-  position: absolute;
-  border-radius: 999px;
-  background: var(--glass-rim);
-}
-.drop-1 .glint {
-  left: 14px;
-  top: 12px;
-  width: 14px;
-  height: 9px;
-}
-.drop-2 .glint {
-  left: 6px;
-  top: 5px;
-  width: 6px;
-  height: 4px;
+  animation-delay: -5s;
 }
 .hero-panel {
   position: relative;
@@ -482,18 +548,58 @@ pre {
   padding: 48px;
   border-radius: 24px;
   background: var(--glass);
-  border: 1px solid var(--glass-rim);
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
   box-shadow: var(--shadow-float);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 32px;
 }
+/* Vidro líquido: em vez de uma borda, um rebordo especular de 1,5 px que se acende do lado da luz.
+   A luz segue o ponteiro (script) e, sem ele, deriva sozinha. A refração das margens é do script, só no Chromium. */
+.glass::before,
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: glass-light 14s ease-in-out infinite;
+}
+.glass::before {
+  padding: 1.5px;
+  background: radial-gradient(75% 95% at var(--lx) var(--ly), var(--glass-rim), transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.glass::after {
+  opacity: 0.4;
+  background: radial-gradient(60% 55% at var(--lx) var(--ly), var(--glass-rim), transparent 70%);
+}
+.glass.lit::before,
+.glass.lit::after {
+  animation: none;
+}
+@keyframes glass-light {
+  0%,
+  100% {
+    --lx: 18%;
+    --ly: 0%;
+  }
+  50% {
+    --lx: 82%;
+    --ly: 14%;
+  }
+}
 /* Safari antigo só conhece a versão com prefixo (fica num bloco à parte para o build não a fundir). */
 @supports (-webkit-backdrop-filter: blur(1px)) and (not (backdrop-filter: blur(1px))) {
   .hero-panel {
-    -webkit-backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  }
+  .drop {
+    -webkit-backdrop-filter: blur(1px) brightness(1.12);
   }
 }
 .hero-copy {
@@ -839,6 +945,23 @@ pre {
   bottom: -41px;
   border-left: 1.5px solid var(--azure);
 }
+/* Cabeçalho de cada experiência: data, função e empresa à esquerda; logótipo à direita. */
+.tl-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tl-title {
+  min-width: 0;
+}
+.tl-logo {
+  flex: none;
+  width: auto;
+  height: 40px;
+  max-width: 128px;
+  object-fit: contain;
+}
 .tl-body {
   flex: 1 1 auto;
   min-width: 0;
@@ -869,6 +992,15 @@ pre {
 }
 .skill-group {
   margin-top: 16px;
+}
+.skill-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.skill-emoji {
+  font-size: 18px;
+  line-height: 1;
 }
 .skill-group .tags {
   margin-top: 8px;
@@ -1400,19 +1532,6 @@ pre {
   .enter {
     animation: enter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
-  .wash {
-    animation: wash 22s ease-in-out infinite alternate;
-  }
-  @keyframes wash {
-    from {
-      background-size: 150% 150%;
-      background-position: 0% 0%;
-    }
-    to {
-      background-size: 150% 150%;
-      background-position: 100% 100%;
-    }
-  }
   .sun {
     animation: sun 3.2s ease-in-out infinite;
   }
@@ -1425,27 +1544,6 @@ pre {
       box-shadow: 0 0 0 6px rgba(255, 197, 51, 0);
     }
   }
-  .bob {
-    animation: bob 7s ease-in-out infinite;
-  }
-  .bob2 {
-    animation-duration: 9s;
-    animation-delay: -3s;
-  }
-  .bob3 {
-    animation-duration: 6s;
-    animation-delay: -1.5s;
-  }
-  @keyframes bob {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-
   /* Animações ligadas ao scroll (browsers que as suportam). */
   @supports (animation-timeline: view()) {
     .totop {
@@ -1556,6 +1654,20 @@ pre {
   }
 }
 
+/* Movimento reduzido: tudo o que é ambiente fica parado e as transições são instantâneas. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-play-state: paused !important;
+    transition-duration: 0s !important;
+  }
+  .dp.theming,
+  .dp.theming * {
+    transition-duration: 0s !important;
+  }
+}
+
 /* ---------- 6. Telemóvel ---------- */
 @media (max-width: 720px) {
   .page {
@@ -1648,9 +1760,19 @@ pre {
     font-size: 18px;
     white-space: nowrap;
   }
+  /* No telemóvel, o logótipo passa para cima do texto, para não apertar o título. */
+  .tl-head {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tl-logo {
+    order: -1;
+    height: 32px;
+  }
   .hero {
     padding: 16px;
-    border-radius: 24px;
+    /* Cantos concêntricos: 40 − 16 de margem = 24, o raio do painel. */
+    border-radius: 40px;
     gap: 16px;
   }
   .hero-panel {

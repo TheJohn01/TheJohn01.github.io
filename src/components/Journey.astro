@@ -5,6 +5,16 @@ import { getCollection } from 'astro:content';
 import { education, experience, languages, skills } from '../data/journey';
 import Label from './ui/Label.astro';
 import { hasBody } from '../lib/text';
+import type { ImageMetadata } from 'astro';
+
+/** Logótipos em src/assets/logos, pelo nome do ficheiro sem extensão. */
+const logoFiles = import.meta.glob<ImageMetadata>('../assets/logos/*.{svg,png,webp}', {
+  eager: true,
+  import: 'default',
+});
+const logos = new Map(
+  Object.entries(logoFiles).map(([path, image]) => [path.split('/').pop()!.replace(/\.\w+$/, ''), image]),
+);
 
 const publications = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year);
 
@@ -35,11 +45,21 @@ function levelBar(level: number, short: string): string {
                 {index < experience.length - 1 && <div class="tl-line" />}
               </div>
               <div class="tl-body">
-                <Label text={item.period} />
-                <h3 class="h3">{item.role}</h3>
-                <div class="muted">
-                  {item.website ? <a href={item.website}>{item.organization}</a> : item.organization},{' '}
-                  <a href={mapUrl(item)} aria-label={`${item.place}, no Google Maps`}>{item.place}</a>
+                <div class="tl-head">
+                  <div class="tl-title">
+                    <Label text={item.period} />
+                    <h3 class="h3">{item.role}</h3>
+                    <div class="muted">
+                      {item.website ? <a href={item.website}>{item.organization}</a> : item.organization},{' '}
+                      <a href={mapUrl(item)} aria-label={`${item.place}, no Google Maps`}>{item.place}</a>
+                    </div>
+                  </div>
+                  {(() => {
+                    const logo = item.logo ? logos.get(item.logo) : undefined;
+                    return logo ? (
+                      <img class="tl-logo" src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" />
+                    ) : null;
+                  })()}
                 </div>
                 <p>{item.text}</p>
               </div>
@@ -85,7 +105,10 @@ function levelBar(level: number, short: string): string {
       {
         skills.map((group) => (
           <div class="skill-group rv">
-            <Label text={group.label} />
+            <div class="skill-head">
+              <span aria-hidden="true" class="skill-emoji">{group.emoji}</span>
+              <Label text={group.label} />
+            </div>
             <div class="tags">{group.items.map((skill) => <span class="tag">{skill}</span>)}</div>
           </div>
         ))
