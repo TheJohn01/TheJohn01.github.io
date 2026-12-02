@@ -16,6 +16,14 @@ const logos = new Map(
   Object.entries(logoFiles).map(([path, image]) => [path.split('/').pop()!.replace(/\.\w+$/, ''), image]),
 );
 
+/** Tamanho com a mesma área visual para todos (um logótipo largo fica mais baixo), até 44 × 144 px. */
+function logoSize(image: ImageMetadata): { width: number; height: number } {
+  const ratio = image.width / image.height;
+  let height = Math.min(44, Math.sqrt(2400 / ratio));
+  if (height * ratio > 144) height = 144 / ratio;
+  return { width: Math.round(height * ratio), height: Math.round(height) };
+}
+
 const publications = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year);
 
 /** Pesquisa do Google Maps pelo nome e pela localidade (ligação pública, sem chave). */
@@ -55,10 +63,17 @@ function levelBar(level: number, short: string): string {
                     </div>
                   </div>
                   {(() => {
-                    const logo = item.logo ? logos.get(item.logo) : undefined;
-                    return logo ? (
-                      <img class="tl-logo" src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" />
-                    ) : null;
+                    const day = item.logo ? logos.get(item.logo) : undefined;
+                    if (!day) return null;
+                    // Versão para o modo escuro, se existir (<nome>-dusk); senão, a mesma.
+                    const dusk = logos.get(`${item.logo}-dusk`) ?? day;
+                    const size = logoSize(day);
+                    return (
+                      <span class="tl-logo">
+                        <img class="logo-day" src={day.src} {...size} alt="" loading="lazy" decoding="async" />
+                        <img class="logo-dusk" src={dusk.src} {...size} alt="" loading="lazy" decoding="async" />
+                      </span>
+                    );
                   })()}
                 </div>
                 <p>{item.text}</p>
