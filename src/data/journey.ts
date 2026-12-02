@@ -9,6 +9,11 @@ export interface ExperienceItem {
   place: string;
   /** Site oficial da empresa ou universidade, se tiver. */
   website?: string;
+  /**
+   * Logótipo, sem fundo: nome do ficheiro em src/assets/logos, sem extensão (.svg, .png ou .webp).
+   * Se o ficheiro ainda não existir, o cartão aparece sem logótipo.
+   */
+  logo?: string;
   text: string;
 }
 
@@ -24,6 +29,8 @@ export interface EducationItem {
 }
 
 export interface SkillGroup {
+  /** Emoji ao lado do título do grupo (decorativo: os leitores de ecrã ignoram-no). */
+  emoji: string;
   label: string;
   items: readonly string[];
 }
@@ -46,6 +53,7 @@ export const experience: readonly ExperienceItem[] = [
     organization: 'Bondalti Chemicals',
     place: 'Estarreja',
     website: 'https://www.bondalti.com',
+    logo: 'bondalti',
     text: 'Na área de Produção de Anilina e Derivados, desenvolvi em Power Apps, Power Automate e SharePoint uma plataforma que gera testes para avaliar os conhecimentos dos operadores da instalação de mononitrobenzeno (MNB).',
   },
   {
@@ -54,6 +62,7 @@ export const experience: readonly ExperienceItem[] = [
     organization: 'Casa de Nabais',
     place: 'Seara, Ponte de Lima',
     website: 'https://www.casadenabais.com/',
+    logo: 'casa-de-nabais',
     text: 'Preparação e padronização de soluções e reagentes de análise durante a campanha de vindima. Controlo de qualidade de mostos e vinhos (pH, acidez total, SO₂, grau alcoólico) e acompanhamento das fermentações.',
   },
   {
@@ -62,6 +71,7 @@ export const experience: readonly ExperienceItem[] = [
     organization: 'Simoldes Plásticos',
     place: 'Oliveira de Azeméis',
     website: 'https://www.simoldes.com',
+    logo: 'simoldes',
     text: 'Análises laboratoriais de formaldeído na indústria de polímeros. Fiz a revisão integral do protocolo de análise e reescrevi-o, com modificações e acrescentos, para o tornar mais claro.',
   },
   {
@@ -70,6 +80,7 @@ export const experience: readonly ExperienceItem[] = [
     organization: 'INL — International Iberian Nanotechnology Laboratory',
     place: 'Braga',
     website: 'https://inl.int',
+    logo: 'inl',
     text: 'Investigação em tratamento de efluentes. Estudei a injeção de ozono na remoção de micropoluentes e, numa segunda fase, fiz ensaios de adsorção com azul de metileno.',
   },
 ];
@@ -94,14 +105,16 @@ export const education: readonly EducationItem[] = [
 ];
 
 export const skills: readonly SkillGroup[] = [
-  { label: 'Simulação', items: ['Aspen Plus'] },
-  { label: 'Programação e dados', items: ['Python', 'MATLAB', 'Scilab'] },
+  { emoji: '🖥️', label: 'Simulação', items: ['Aspen Plus'] },
+  { emoji: '💻', label: 'Programação e dados', items: ['Python', 'MATLAB', 'Scilab'] },
   {
+    emoji: '🧪',
     label: 'Laboratório',
     items: ['Espetroscopia UV-Vis', 'Controlo de qualidade', 'Preparação de soluções'],
   },
-  { label: 'Processos', items: ['Tratamento de efluentes', 'Ozonização catalítica', 'Adsorção'] },
+  { emoji: '🏭', label: 'Processos', items: ['Tratamento de efluentes', 'Ozonização catalítica', 'Adsorção'] },
   {
+    emoji: '🧰',
     label: 'Software',
     items: ['Excel', 'Power Apps', 'Power Automate', 'SharePoint', 'Microsoft Lists'],
   },
