@@ -28,7 +28,12 @@ const projects = defineCollection({
     art: z.enum(ART_KEYS),
     /** Descrição da arte ASCII para leitores de ecrã. */
     artLabel: z.string(),
+    /** O resultado principal, com um número: aparece por baixo do título, no cartão e na descrição da página. */
     summary: z.string(),
+    /** O que eu fiz, em frases curtas com verbos fortes. Só em projetos meus; nos de grupo, só quando eu disser a minha parte. */
+    role: z.array(z.string()).optional(),
+    /** Data da última alteração ao conteúdo, mostrada como "Atualizado em". */
+    updated: z.coerce.date(),
     links: z.array(link).default([]),
     /** Só no projeto em destaque: os principais resultados, mostrados em grande. O resto vai no texto da página. */
     caseStudy: z

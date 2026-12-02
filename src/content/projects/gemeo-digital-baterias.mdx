@@ -1,12 +1,18 @@
 ---
-title: Gémeo digital de baterias
+title: Gémeo digital que prevê o desgaste de baterias de carros elétricos com menos de 4 pontos de erro
 theme: tp
 order: 1
 tags: [Caso de estudo, Python, Simulação de baterias]
 status: Publicado
 art: battery
 artLabel: Arte ASCII de quatro células de bateria cilíndricas, lado a lado sobre uma base, iluminadas de lado
-summary: Quanto tempo dura a bateria de um carro elétrico? Compensa reaproveitá-la depois para guardar energia? E qual é a sua pegada de carbono? Construí um simulador que responde a estas perguntas para quatro tipos de baterias, a partir da forma como são usadas.
+summary: "Um simulador que prevê quanto dura a bateria de um carro elétrico, se compensa dar-lhe uma segunda vida e qual é a sua pegada de carbono. Em carros reais, previu a capacidade restante com menos de 4 pontos percentuais de diferença face ao medido, e mostra que uma bateria LFP dura 3× mais ciclos do que uma NMC."
+role:
+  - "Construí em Python o simulador elétrico, térmico e de envelhecimento, para quatro tipos de baterias."
+  - "Corrigi modelos de envelhecimento publicados: o de NCA sobrestimava a vida cerca de 12 vezes, e o de NMC tinha o efeito da temperatura ao contrário."
+  - "Validei-o com medições de carros reais (VW ID.3 e Tesla Model 3) que o modelo nunca tinha visto."
+  - "Calculei os indicadores económicos e ambientais da segunda vida e pus tudo num dashboard aberto."
+updated: 2026-11-24
 links:
   - label: Ver no GitHub
     href: https://github.com/TheJohn01/DigitalTwinBattery

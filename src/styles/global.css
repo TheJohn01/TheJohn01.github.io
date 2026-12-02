@@ -1662,7 +1662,8 @@ pre {
 }
 .page-title {
   margin: 12px 0 0;
-  font-size: clamp(44px, 1.875vw + 20px, 56px);
+  /* Os títulos dizem o resultado, por isso são longos: tamanho moderado para o resultado caber no primeiro ecrã. */
+  font-size: clamp(32px, 1.25vw + 16px, 40px);
   line-height: 1.1;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -1676,6 +1677,14 @@ pre {
   padding: 16px;
 }
 .page-findings {
+  margin-top: 48px;
+}
+.page-updated {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.page-next {
   margin-top: 48px;
 }
 .notice {
