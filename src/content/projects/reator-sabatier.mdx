@@ -1,36 +1,177 @@
 ---
-title: Reator de metanação de Sabatier
+title: Biometano com metanação de Sabatier
 theme: bp
 order: 4
-tags: [Aspen Plus V15, Cinética, Projeto de grupo]
+tags: [Aspen Plus V15, Análise pinch, Projeto de grupo]
 status: Em curso
 art: reactor
 artLabel: Arte ASCII de um reator horizontal sobre apoios, com fundos abaulados, bocais flangeados e bainhas de termopares, em corte para mostrar o leito de partículas de catalisador
-summary: "Projeto de grupo, acompanhado por um professor: simulação em Aspen Plus V15 de um reator que transforma CO2 e hidrogénio em metano, com um catalisador de níquel. Segue-se o estudo de como as condições de operação afetam o resultado e, depois, a otimização."
+summary: "Projeto de grupo do Mestrado, acompanhado por um professor: o projeto, em Aspen Plus V15, de uma instalação que transforma estrume de gado em biometano para a rede de gás. Em vez de libertar o CO₂ do biogás, a instalação converte-o em mais metano com hidrogénio, em reatores de metanação de Sabatier."
 ---
 
+import BarChart from '../../components/charts/BarChart.astro';
+import Expert from '../../components/charts/Expert.astro';
 import Flow from '../../components/charts/Flow.astro';
+import SplitBar from '../../components/charts/SplitBar.astro';
 
 ## O problema
 
-A reação de Sabatier junta dióxido de carbono e hidrogénio para formar metano e água:
+O biogás de resíduos agrícolas tem 60 a 75 % de metano e 19 a 33 % de CO₂. Para entrar na rede de gás natural em Portugal, o gás tem de ter pelo menos 90 % de metano e no máximo 4 % de CO₂, por isso o CO₂ tem de sair.
+
+A forma habitual é separá-lo e libertá-lo. Neste projeto, o CO₂ é convertido em mais metano com hidrogénio, na reação de Sabatier:
 
 CO₂ + 4 H₂ → CH₄ + 2 H₂O
 
-É uma forma de transformar CO₂ num combustível que pode ser guardado e transportado como o gás natural.
+A instalação produz cerca de 1045 Nm³/h de biometano, perto de 6000 t por ano, e precisa de cerca de 176 kg/h de hidrogénio.
 
-## O que estou a fazer
+<Expert>
 
-É um projeto de grupo, acompanhado por um professor. Estamos a simular em Aspen Plus V15 um reator que faz esta reação com um catalisador de níquel.
+**Limites da ERSE para gases renováveis injetados na rede** (Regulamento da Qualidade de Serviço, 2023, anexo I, secção XI):
+
+| Parâmetro | Unidade | Mínimo | Máximo |
+| --- | --- | --- | --- |
+| CH₄ | mol % | 90 | – |
+| CO₂ | mol % | – | 4 |
+| O₂ | mol % | – | 1 |
+| CO | mol % | – | 0,1 |
+| Índice de Wobbe | MJ/m³(n) | 48,17 | 57,66 |
+| H₂S + COS | mg/m³(n) | – | 5 |
+| Ponto de orvalho da água | °C, à pressão máxima | – | −8 |
+
+**A reação.** A metanação de Sabatier é muito exotérmica, ΔH₂₉₈ = −164,9 kJ/mol, e é favorecida a baixa temperatura e alta pressão. O calor desgasta o catalisador de níquel, sobretudo por sinterização.
+
+**O mercado.** Portugal tem como meta substituir 18,6 % do gás natural por biometano até 2040. Ao preço médio estimado para Portugal, 1,29 €/kg (Fernandes et al., 2023), a produção anual da instalação valeria cerca de 7,7 M€.
+
+**A matéria-prima.** O substrato principal é chorume de bovino, com silagem de milho só como co-substrato, porque o biogás muito baseado em milho é questionado pelo uso do solo.
+
+</Expert>
+
+## O que fizemos
+
+Somos oito estudantes, no Projeto de Engenharia do Mestrado em Engenharia Química da FEUP. Simulámos a instalação completa em Aspen Plus V15, do estrume ao biometano, e dimensionámos e orçamentámos o equipamento principal.
 
 <Flow
   steps={[
-    { title: 'Simulação do reator', text: 'Em Aspen Plus V15, com um catalisador de níquel.' },
-    { title: 'Condições de operação', text: 'Como as condições de operação afetam o resultado.' },
-    { title: 'Otimização', text: 'Escolher as melhores condições.' },
+    { title: 'Digestão anaeróbia', text: 'Quatro digestores em paralelo e um pós-digestor, a 38 °C.' },
+    { title: 'Limpeza do biogás', text: 'Três leitos retiram o H₂S: óxido de ferro, carvão ativado e óxido de zinco.' },
+    { title: 'Compressão', text: 'Até 16,7 bar, em dois passos, retirando a água que condensa.' },
+    { title: 'Membranas e metanação', text: 'As membranas separam o CO₂, que reage com hidrogénio em dois reatores de níquel e volta às membranas.' },
   ]}
+  links={['biogás', 'biogás limpo', 'gás a 16,7 bar']}
+  loop="As membranas e os reatores formam um ciclo: o CO₂ separado do metano não é libertado, é convertido em mais metano."
 />
 
-## Resultados
+<Expert>
 
-Ainda não há resultados para mostrar: o relatório do projeto está a ser escrito. Esta página vai crescer à medida que o trabalho avança.
+**Digestores.** Cinco tanques iguais, de aço-carbono com revestimento epóxi e isolamento, com 7198 m³ cada (26,5 m de diâmetro e 13,05 m de altura). Cada digestor primário recebe 5352,5 kg/h de alimentação com 1,6 % de sólidos e fica com ela 38 dias; o pós-digestor fica com a mistura 9,6 dias. Saem 1510 kg/h de biogás no total.
+
+**Limpeza.** Três leitos em série, com sorventes que se substituem quando esgotam:
+
+| Leito | Sorvente | H₂S retido | Pressão | Recarga |
+| --- | --- | --- | --- | --- |
+| SEP-001 | Óxido de ferro | 70 % | 1,03 bar | 6 em 6 meses |
+| SEP-002A/B | Carvão ativado impregnado | 95 % do resto | 1,03 bar | 6 em 6 meses |
+| SEP-101A/B | Óxido de zinco | 98 % do resto | 16,7 bar | 1 vez por ano |
+
+O último leito protege as membranas e o catalisador de níquel. Os dois últimos têm um leito de reserva, para trocar o sorvente sem parar a instalação.
+
+**Compressores.** Cinco, com 919 kW no total. O de hidrogénio (K-03) é alternativo, porque um centrífugo precisaria de demasiados rotores para um gás tão leve; os outros quatro são centrífugos.
+
+**Reatores de metanação.** Dois reatores multitubulares de leito fixo, R-301A e R-301B, cada um com 1500 tubos de 15 mm cheios de catalisador de níquel e um fluido térmico do lado da carcaça. A cinética é o modelo de Koschany et al. (2016), implementado em Aspen Plus.
+
+| | R-301A | R-301B |
+| --- | --- | --- |
+| Comprimento dos tubos | 0,285 m | 0,246 m |
+| Fluido térmico | 249,6 °C | 224,3 °C |
+| Calor retirado | 539 kW | 522 kW |
+| Temperatura máxima | 465 °C | 454 °C |
+| Velocidade espacial (GHSV) | 7484 h⁻¹ | 9322 h⁻¹ |
+
+</Expert>
+
+## Resultados: integração energética
+
+Uma análise pinch em Aspen Energy Analyzer mostrou que um só permutador novo resolve quase todo o aquecimento. O efluente quente dos reatores aquece a alimentação dos reatores e recupera 560 kW. O aquecimento externo cai 92 % e o arrefecimento 30 %.
+
+<BarChart
+  title="Utilidades de aquecimento e de arrefecimento"
+  unit="kW"
+  series={['Caso base, só com utilidades', 'Rede de permutadores final']}
+  bars={[
+    { label: 'Aquecimento', value: 606.9, second: 46.7 },
+    { label: 'Arrefecimento', value: 1866.8, second: 1306.7 },
+  ]}
+  caption="Potência das utilidades no caso base e na rede final. Fonte: relatório do projeto, tabela 6."
+/>
+
+<Expert>
+
+A análise usou ΔTmin = 10 °C. Entram sete correntes: seis quentes, com 1866,8 kW a arrefecer, e uma fria, a alimentação dos reatores (S036), com 606,9 kW a aquecer. O pinch fica a 303,3 °C do lado quente, à entrada do efluente dos reatores.
+
+| | Caso base | Meta | Rede final |
+| --- | --- | --- | --- |
+| Utilidade quente | 606,9 kW | 46,8 kW | 46,7 kW |
+| Utilidade fria | 1866,8 kW | 1306,8 kW | 1306,7 kW |
+| Calor recuperado | 0 | 560,1 kW | 560,1 kW |
+| Número de permutadores | – | 10 | 8 |
+| Área total | – | 469,9 m² | 947,7 m² |
+
+A rede final cumpre as metas de energia a 0,1 % e usa menos permutadores do que a meta, mas precisa do dobro da área, porque o permutador novo (E-304) trabalha perto de ΔTmin junto ao pinch: 831 m², 6 carcaças em série e um fator de correção Ft = 0,80. O forno (E-301) aquece só os últimos 21 °C, de 293,3 a 314,1 °C.
+
+As metas mudam pouco com ΔTmin: a utilidade quente mínima é 35,6 kW a 5 °C e 69,2 kW a 20 °C.
+
+</Expert>
+
+## Resultados: custo do equipamento
+
+O equipamento principal custa cerca de 10,4 M€ (preços de 2024). Os cinco digestores são 81 % deste valor.
+
+<SplitBar
+  title="Custo de compra do equipamento principal"
+  unit="M€"
+  parts={[
+    { label: 'Digestores', value: 8.40, tone: 1 },
+    { label: 'Compressores', value: 1.28, tone: 2 },
+    { label: 'Permutadores, forno, leitos, reatores e separadores', value: 0.73, tone: 'muted' },
+  ]}
+  caption="Custo de compra em 2024, em milhões de euros. Fonte: relatório do projeto, tabelas 7 a 14."
+/>
+
+<Expert>
+
+| Equipamento | Custo de compra (2024) |
+| --- | --- |
+| 5 digestores (R-001A–D, R-002) | 8 399 574 € |
+| 5 compressores | 1 275 182 € |
+| 6 arrefecedores e o forno | 292 709 € |
+| 5 leitos de dessulfuração | 233 080 € |
+| 2 reatores de metanação | 111 436 € |
+| 4 separadores flash | 95 113 € |
+| **Total** | **10 407 094 €** |
+
+Os custos vêm de correlações publicadas (Towler e Sinnott; Seider et al.), atualizadas para junho de 2024 com o índice CEPCI e convertidas a 0,93 €/USD. A incerteza destas correlações é de cerca de ±30 %, adequada a uma estimativa preliminar.
+
+Os reatores foram orçamentados como permutadores de carcaça e tubos, que é como são construídos: tubos de aço inoxidável 316, porque a parede chega a cerca de 490 °C num gás rico em hidrogénio, e carcaça de aço-carbono.
+
+O arrefecedor E-203 foi também projetado em detalhe em Aspen Exchanger Design & Rating: um TEMA BEM com 18 tubos e 1,2 m² de área efetiva, 9 % acima do necessário, sem problemas de vibração.
+
+</Expert>
+
+## Como foi validado
+
+- A rede de permutadores atinge as metas de energia do pinch a 0,1 %.
+- O E-203, projetado em detalhe, precisa de menos área (1,2 m²) do que a estimativa do Energy Analyzer (2,17 m²), porque calcula os coeficientes a partir da geometria real.
+- Os digestores usam a correlação de Towler e Sinnott, dentro da sua gama de volume; a de Seider et al., extrapolada, daria cerca de 30 % menos.
+
+## O que ainda não está bem
+
+- **O relatório não está terminado.** Ainda faltam a base de projeto, o fluxograma, a cinética em Aspen Plus, a avaliação económica, o local da instalação e a segurança.
+- **A cinética pode estar fora da sua validade.** Os reatores industriais costumam passar a gama de temperatura em que os modelos cinéticos foram medidos; o relatório descreve medidas para manter os reatores dentro dela, mas essa secção ainda não está escrita.
+- **Alguns custos são extrapolações.** Três compressores ficam abaixo da gama da sua correlação; três separadores e dois arrefecedores foram orçamentados no limite inferior, o custo mínimo.
+- **Alguns valores são típicos, não de fornecedor:** as capacidades dos sorventes, por exemplo. O aquecimento dos digestores não foi dimensionado.
+
+## Próximos passos
+
+- A avaliação económica, o local da instalação e a análise de segurança.
+- Afinar a rede de permutadores: um E-304 com mais folga de temperatura precisa de menos área, mas de mais calor do forno.
+- Aproveitar mais calor: dividir o E-303 em dois, para usar água de arrefecimento em vez de água gelada em cerca de 153 kW, e gerar vapor de baixa pressão com os cerca de 290 kW que saem dos compressores acima de 155 °C.
