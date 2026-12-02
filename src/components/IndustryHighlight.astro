@@ -2,14 +2,20 @@
 // Destaque do estágio na Bondalti: problema, solução e resultado.
 import { industryHighlight as h } from '../data/home';
 import AsciiArt from './AsciiArt.astro';
+import CompanyLogo from './ui/CompanyLogo.astro';
 import Label from './ui/Label.astro';
 ---
 
 <section id="industria" aria-labelledby="bondalti-h" class="section industry rv">
   <div class="industry-top">
     <div class="industry-copy">
-      <Label text={h.label} />
-      <h2 id="bondalti-h" class="h2">{h.heading}</h2>
+      <div class="industry-head">
+        <div>
+          <Label text={h.label} />
+          <h2 id="bondalti-h" class="h2">{h.heading}</h2>
+        </div>
+        <CompanyLogo name={h.logo} area={3600} maxHeight={60} />
+      </div>
       <p class="lede">{h.intro}</p>
       <div class="industry-foot">
         <div class="tags">{h.tools.map((tool) => <span class="tag">{tool}</span>)}</div>

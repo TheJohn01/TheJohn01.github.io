@@ -1,0 +1,38 @@
+---
+// Logótipo de uma empresa (src/assets/logos/<name>.png), com a versão <name>-dusk para o modo escuro, se existir.
+// Todos ficam com a mesma área visual: um logótipo largo fica mais baixo. Sem ficheiro, não mostra nada.
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  name: string | undefined;
+  /** Área visual em px² e limites da caixa. */
+  area?: number;
+  maxHeight?: number;
+  maxWidth?: number;
+  class?: string;
+}
+
+const { name, area = 2400, maxHeight = 44, maxWidth = 144, class: className } = Astro.props;
+
+const files = import.meta.glob<ImageMetadata>('../../assets/logos/*.{svg,png,webp}', { eager: true, import: 'default' });
+const logos = new Map(Object.entries(files).map(([path, image]) => [path.split('/').pop()!.replace(/\.\w+$/, ''), image]));
+
+const day = name ? logos.get(name) : undefined;
+const dusk = name ? (logos.get(`${name}-dusk`) ?? day) : undefined;
+let size: { width: number; height: number } | undefined;
+if (day) {
+  const ratio = day.width / day.height;
+  let height = Math.min(maxHeight, Math.sqrt(area / ratio));
+  if (height * ratio > maxWidth) height = maxWidth / ratio;
+  size = { width: Math.round(height * ratio), height: Math.round(height) };
+}
+---
+
+{
+  day && dusk && size && (
+    <span class:list={['company-logo', className]}>
+      <img class="logo-day" src={day.src} {...size} alt="" loading="lazy" decoding="async" />
+      <img class="logo-dusk" src={dusk.src} {...size} alt="" loading="lazy" decoding="async" />
+    </span>
+  )
+}
