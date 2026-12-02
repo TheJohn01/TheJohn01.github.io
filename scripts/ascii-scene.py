@@ -11,6 +11,8 @@ Scenes:
   industry  Bondalti section: a generic plant (column, tanks, sphere, pipe rack, stack) behind an
             operator console whose screen shows a checklist test. Nothing from the real plant (NDA).
   battery   Digital twin project: four large cylindrical battery cells on a base plate.
+  reactor   Sabatier project: a horizontal reactor on saddles, dished heads, flanged nozzles and
+            thermocouple sheaths, cut open at the front to show the bed of catalyst spheres.
 """
 import argparse
 import os
@@ -110,7 +112,8 @@ class Prim:
                 nb = np.where(ok[:, None], np.array([0, 1, 0]), nb)
             t, n = best, nb
         elif self.kind == 'cyl':   # axis = local y, radius r, from y=0 to y=hgt, capped
-            r, hgt = self.size
+            r, hgt = self.size[:2]   # a third value zmax cuts it open: only local z <= zmax, no caps (a cutaway)
+            zmax = self.size[2] if len(self.size) > 2 else None
             a = ld[:, 0] ** 2 + ld[:, 2] ** 2
             b = lo[:, 0] * ld[:, 0] + lo[:, 2] * ld[:, 2]
             cc = lo[:, 0] ** 2 + lo[:, 2] ** 2 - r * r
@@ -123,11 +126,13 @@ class Prim:
             nb = np.zeros_like(lo)
             for tc in ts:
                 y = lo[:, 1] + ld[:, 1] * tc
-                ok = (disc >= 0) & (a > 1e-12) & (tc > EPS) & (y >= 0) & (y <= hgt) & (tc < best)
                 p = lo + ld * tc[:, None]
+                ok = (disc >= 0) & (a > 1e-12) & (tc > EPS) & (y >= 0) & (y <= hgt) & (tc < best)
+                if zmax is not None:
+                    ok &= p[:, 2] <= zmax
                 best = np.where(ok, tc, best)
                 nb = np.where(ok[:, None], p * np.array([1, 0, 1]), nb)
-            for tc, ny in zip(tcap, (-1, 1)):
+            for tc, ny in zip(tcap if zmax is None else [], (-1, 1)):
                 p = lo + ld * tc[:, None]
                 ok = (tc > EPS) & (p[:, 0] ** 2 + p[:, 2] ** 2 <= r * r) & (tc < best)
                 best = np.where(ok, tc, best)
@@ -274,7 +279,43 @@ def wine():
     return s
 
 
-SCENES = {'industry': industry, 'battery': battery, 'wine': wine}
+def reactor():
+    s = Scene((84, 30), eye=(2.4, 3.6, 11.0), look=(0.1, 1.45, 0.0), fov=0.25,
+              sun=(-0.6, 0.75, 0.45), fade=(0.2, 0.0, 3.9, 1.5))
+    s.add('box', (0, -0.1, 0), (30.0, 0.1, 20.0), mat=2)               # ground
+    y0, R = 1.75, 1.0                                                  # vessel axis height and radius
+    # horizontal shell: solid ends, the middle cut open at the front to show the catalyst bed
+    s.add('cyl', (-2.2, y0, 0), (R, 0.6), R=HORIZ)
+    s.add('cyl', (2.2, y0, 0), (R, 4.4, 0.0), R=HORIZ)
+    s.add('cyl', (2.8, y0, 0), (R, 0.6), R=HORIZ)
+    # dished heads (ellipsoids, local y along the vessel axis, -x)
+    s.add('ellipsoid', (-2.8, y0, 0), (R, 0.5, R, 0.0, 0.5, None), R=HORIZ)
+    s.add('ellipsoid', (2.8, y0, 0), (R, 0.5, R, -0.5, 0.0, None), R=HORIZ)
+    # saddle supports on base plates
+    for x in (-1.8, 1.8):
+        s.add('box', (x, 0.5, 0), (0.18, 0.5, 0.8))
+        s.add('box', (x, 0.05, 0), (0.4, 0.05, 0.95))
+    # flanged nozzles: inlet on top at the left, outlet below at the right, a small one on top
+    for x, r, top in ((-2.2, 0.22, 3.25), (1.6, 0.15, 3.0)):
+        s.add('cyl', (x, y0 + 0.5, 0), (r, top - y0 - 0.5))
+        s.add('cyl', (x, top, 0), (r + 0.14, 0.1))
+    s.add('cyl', (2.4, 0.35, 0), (0.18, y0 - 0.6))
+    s.add('cyl', (2.4, 0.25, 0), (0.32, 0.1))
+    # thermocouple sheaths: thin rods from the top into the bed, with heads above the shell
+    for x in (-1.2, -0.2, 0.8):
+        s.add('cyl', (x, y0 - 0.55, -0.35), (0.045, 1.9))
+        s.add('cyl', (x, y0 + 1.3, -0.35), (0.12, 0.16))
+    # catalyst bed: packed spheres in the back half, up to a little above the axis
+    pr = 0.15
+    for j, y in enumerate(np.arange(y0 - R + pr + 0.02, y0 + 0.35, 0.27)):
+        for z in np.arange(-pr - 0.02, -R, -0.3):
+            for x in np.arange(-2.05 + (j % 2) * 0.16, 2.1, 0.32):
+                if (y - y0) ** 2 + z ** 2 <= (R - pr - 0.03) ** 2:
+                    s.add('sphere', (x, y, z), pr)
+    return s
+
+
+SCENES = {'industry': industry, 'battery': battery, 'wine': wine, 'reactor': reactor}
 
 
 # ---------- rendering ----------
