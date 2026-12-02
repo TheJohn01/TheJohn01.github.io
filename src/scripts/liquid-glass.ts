@@ -140,15 +140,12 @@ export function initLiquidGlass(): void {
     };
 
     lenses.forEach(build);
-    // O painel muda de tamanho com o ecrã: o mapa tem de acompanhar.
-    let queued = false;
+    // O painel muda de tamanho com o ecrã: o mapa acompanha quando o redimensionamento pára
+    // (refazê-lo a cada frame, com cerca de um milhão de píxeis, engasgava o arrastar da janela).
+    let timer = 0;
     new ResizeObserver(() => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        lenses.forEach(build);
-      });
+      clearTimeout(timer);
+      timer = window.setTimeout(() => lenses.forEach(build), 150);
     }).observe(document.body);
   }
 

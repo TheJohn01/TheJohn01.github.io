@@ -26,7 +26,8 @@ Feito com [Astro](https://astro.build) e TypeScript. Os textos estão em ficheir
 │   ├── lib/                       # funções partilhadas (arte ASCII, texto)
 │   ├── pages/                     # página inicial e páginas de projeto e publicação
 │   ├── scripts/*.ts               # tema claro/escuro e animação da arte ASCII
-│   └── styles/global.css          # design Dewpoint
+│   └── styles/global.css          # designs Dewpoint, Triple Point e Bubblepoint
+├── tests/                         # testes com o node --test (correm antes do build)
 ├── astro.config.mjs
 ├── package.json
 └── tsconfig.json                  # TypeScript no modo mais rigoroso
@@ -39,12 +40,12 @@ Feito com [Astro](https://astro.build) e TypeScript. Os textos estão em ficheir
 ```bash
 npm install        # só na primeira vez
 npm run dev        # abre em http://localhost:4321 e atualiza a cada gravação
-npm run build      # verifica os tipos e gera o site final em dist/
+npm run build      # corre os testes, verifica os tipos e gera o site final em dist/
 npm run preview    # mostra o dist/ tal como vai ficar online
 ```
 
 Com um Node mais antigo instalado, dá para usar o 22 só para o site: `npx -y node@22 node_modules/astro/bin/astro.mjs dev` (ou `check`, `build`, `preview`).
 
-A arte ASCII em 3D (`battery`, `industry`, `wine`) é gerada por `python scripts/ascii-scene.py <nome>` (precisa de numpy), que escreve as duas versões e o mapa de acentos. Para mudar a arte, muda-se a cena no script.
+A arte ASCII em 3D (`battery`, `industry`, `reactor`, `wine`) é gerada por `python scripts/ascii-scene.py <nome>` (precisa de numpy), que escreve as duas versões e o mapa de acentos. Para mudar a arte, muda-se a cena no script.
 
 Se um campo de um projeto estiver em falta ou com o tipo errado, `npm run build` (e a publicação no GitHub) falha com uma mensagem a dizer qual é o ficheiro e o campo.

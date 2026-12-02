@@ -6,7 +6,8 @@
   "description": "Portefólio de Tomás Caldas (Astro + TypeScript)",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "node --test \"tests/*.test.mjs\" && astro check && astro build",
+    "test": "node --test \"tests/*.test.mjs\"",
     "preview": "astro preview",
     "check": "astro check"
   },
