@@ -261,7 +261,6 @@
 .dp.tp .page-art,
 .dp.tp .well,
 .dp.tp .expert,
-.dp.tp .flow-box,
 .dp.tp .prose .chart {
   border-radius: 8px;
   border-color: transparent;
@@ -270,6 +269,14 @@
 }
 .dp.tp .prose .chart {
   padding: 24px;
+}
+/* Caixas dos fluxogramas: teclas em relevo sobre o painel rebaixado. No escuro, tecla e painel quase não se distinguem
+   (1,5:1), por isso o rebordo usa o cinzento validado a 3:1 sobre o faceplate nos dois modos. */
+.dp.tp .flow-box {
+  border-radius: 8px;
+  border-color: var(--chart-2);
+  background: var(--key);
+  box-shadow: var(--shadow-gloss);
 }
 /* Os números dos resultados são leituras: mono, como num visor. */
 .dp.tp .finding-value {
