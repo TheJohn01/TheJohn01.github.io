@@ -13,23 +13,28 @@ function isChromium(): boolean {
   return brands?.some((b) => /Chromium/.test(b.brand)) ?? /Chrome\//.test(navigator.userAgent);
 }
 
+/** O mapa é suave: calculá-lo a metade da resolução (o feImage estica-o) custa 4 vezes menos. */
+const MAP_SCALE = 2;
+
 /**
- * Mapa de deslocamento (R e G = 128 + vetor × 127).
+ * Mapa de deslocamento (R e G = 128 + vetor × 127), com a geometria em píxeis do elemento (w × h).
  * 'rect' curva para dentro a faixa junto à margem; 'sphere' amostra mais perto do centro, o que amplia.
  */
 function displacementMap(w: number, h: number, kind: 'rect' | 'sphere', radius: number): string {
+  const cw = Math.ceil(w / MAP_SCALE);
+  const ch = Math.ceil(h / MAP_SCALE);
   const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = cw;
+  canvas.height = ch;
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
-  const image = ctx.createImageData(w, h);
+  const image = ctx.createImageData(cw, ch);
   const d = image.data;
   const band = Math.max(1, Math.min(radius * 0.9, Math.min(w, h) / 2));
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const px = x + 0.5 - w / 2;
-      const py = y + 0.5 - h / 2;
+  for (let y = 0; y < ch; y++) {
+    for (let x = 0; x < cw; x++) {
+      const px = ((x + 0.5) * w) / cw - w / 2;
+      const py = ((y + 0.5) * h) / ch - h / 2;
       let vx = 0;
       let vy = 0;
       if (kind === 'sphere') {
@@ -63,7 +68,7 @@ function displacementMap(w: number, h: number, kind: 'rect' | 'sphere', radius: 
           vy = -ny * s;
         }
       }
-      const i = (y * w + x) * 4;
+      const i = (y * cw + x) * 4;
       d[i] = 128 + vx * 127;
       d[i + 1] = 128 + vy * 127;
       d[i + 2] = 128;

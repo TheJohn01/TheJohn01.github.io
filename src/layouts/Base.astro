@@ -15,13 +15,11 @@ import { site } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
-  /** Páginas de trabalho (ex.: estudos) que os motores de busca não devem indexar. */
-  noindex?: boolean;
   /** Design da página: 'bp' Bubblepoint (académico), 'tp' Triple Point (projetos). Sem ele, Dewpoint. */
   theme?: 'bp' | 'tp' | undefined;
 }
 
-const { title = site.title, description = site.description, noindex = false, theme } = Astro.props;
+const { title = site.title, description = site.description, theme } = Astro.props;
 // Astro.site vem de `site` em astro.config.mjs (o único sítio onde está o domínio).
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(site.ogImage.path, Astro.site).href;
@@ -34,7 +32,6 @@ const ogImage = new URL(site.ogImage.path, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={pageUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

@@ -26,9 +26,10 @@ export function inlineItalic(text: string): string {
 }
 
 /**
- * Diz se o corpo de um ficheiro Markdown tem texto, ignorando comentários <!-- -->.
+ * Diz se o corpo de um ficheiro Markdown tem texto, ignorando comentários:
+ * <!-- --> no .md e {/* *\/} no .mdx (o MDX não aceita <!-- -->).
  * Só os projetos e publicações com texto têm página própria e ligação "Ler mais".
  */
 export function hasBody(body: string | undefined): boolean {
-  return (body ?? '').replace(/<!--[\s\S]*?-->/g, '').trim().length > 0;
+  return (body ?? '').replace(/<!--[\s\S]*?-->|\{\/\*[\s\S]*?\*\/\}/g, '').trim().length > 0;
 }

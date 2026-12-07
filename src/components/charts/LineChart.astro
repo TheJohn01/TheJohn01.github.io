@@ -54,6 +54,11 @@ for (const s of series) {
   const out = s.points.find((p) => !inside(p));
   if (out) throw new Error(`"${title}": o ponto [${out.join(', ')}] de "${s.name}" está fora dos eixos.`);
 }
+const offAxis = references.find(({ axis, value }) => {
+  const [lo, hi] = axis === 'x' ? xDomain : yDomain;
+  return value < lo || value > hi;
+});
+if (offAxis) throw new Error(`"${title}": a referência "${offAxis.label}" está fora dos eixos.`);
 
 const xTicks = niceTicks(xDomain[0], xDomain[1]);
 const yTicks = yLog

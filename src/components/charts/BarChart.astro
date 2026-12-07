@@ -36,6 +36,10 @@ const { title, bars, unit = '', series, max, reference, caption } = Astro.props;
 if (!caption) throw new Error('Gráfico sem caption (a legenda tem de dizer a fonte).');
 const top = max ?? Math.max(...bars.flatMap((b) => [b.value + (b.error ?? 0), b.second ?? 0]));
 if (!(top > 0)) throw new Error(`"${title}": o máximo do eixo tem de ser maior do que 0.`);
+// Como no LineChart: um valor acima do máximo seria cortado sem aviso, por isso o build pára.
+const over = bars.find((b) => b.value + (b.error ?? 0) > top || (b.second ?? 0) > top);
+if (over) throw new Error(`"${title}": "${over.label}" passa do máximo do eixo (${top}).`);
+if (reference && reference.value > top) throw new Error(`"${title}": a referência passa do máximo do eixo (${top}).`);
 const pct = (v: number) => `${Math.max(0, Math.min(100, (v / top) * 82)).toFixed(2)}%`;
 const anyHighlight = bars.some((b) => b.highlight);
 const show = (v: number, d?: string) => `${d ?? fmt(v)}${unit ? ` ${unit}` : ''}`;
