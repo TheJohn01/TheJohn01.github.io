@@ -22,8 +22,9 @@ interface Props {
 }
 
 const { title = site.title, description = site.description, noindex = false, theme } = Astro.props;
-const pageUrl = new URL(Astro.url.pathname, site.url).href;
-const ogImage = new URL(site.ogImage.path, site.url).href;
+// Astro.site vem de `site` em astro.config.mjs (o único sítio onde está o domínio).
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(site.ogImage.path, Astro.site).href;
 ---
 
 <!doctype html>

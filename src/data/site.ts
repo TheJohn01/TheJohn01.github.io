@@ -7,7 +7,6 @@ export interface Link {
 }
 
 export const site = {
-  url: 'https://thejohn01.github.io',
   lang: 'pt-PT',
   locale: 'pt_PT',
   title: 'Tomás Caldas — Portefólio',
