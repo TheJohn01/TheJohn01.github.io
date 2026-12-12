@@ -1,13 +1,13 @@
 ---
-title: Instalação de biometano a partir de estrume, com 92 % menos aquecimento externo
+title: Instalação de biometano a partir de estrume, com 83 % mais metano ao converter o CO₂
 theme: bp
 order: 4
 tags: [Aspen Plus V15, Análise pinch, Projeto de grupo]
 status: Em curso
 art: reactor
 artLabel: Arte ASCII de um reator horizontal sobre apoios, com fundos abaulados, bocais flangeados e bainhas de termopares, em corte para mostrar o leito de partículas de catalisador
-summary: "Projeto de grupo do Mestrado: em Aspen Plus V15, projetámos uma instalação que transforma estrume de gado em cerca de 1045 Nm³/h de biometano para a rede de gás, convertendo o CO₂ do biogás em mais metano em reatores de Sabatier. A integração energética corta 92 % do aquecimento externo, e o equipamento principal custa cerca de 10,4 M€."
-updated: 2026-12-02
+summary: "Projeto de grupo do Mestrado: em Aspen Plus V15, projetámos uma instalação em Sines que transforma estrume de gado em cerca de 1119 Nm³/h de biometano para a rede de gás. Em vez de libertar o CO₂ do biogás, convertemo-lo em metano em reatores de Sabatier, o que dá 83 % mais metano. A otimização cortou 39 % da eletricidade dos compressores por Nm³ de metano, e a integração energética corta 92 % do aquecimento externo."
+updated: 2026-12-12
 ---
 
 import BarChart from '../../components/charts/BarChart.astro';
@@ -23,7 +23,7 @@ A forma habitual é separá-lo e libertá-lo. Neste projeto, o CO₂ é converti
 
 CO₂ + 4 H₂ → CH₄ + 2 H₂O
 
-A instalação produz cerca de 1045 Nm³/h de biometano, perto de 6000 t por ano, e precisa de cerca de 176 kg/h de hidrogénio.
+A instalação produz cerca de 1119 Nm³/h de biometano, perto de 6580 t por ano, e precisa de 180 kg/h de hidrogénio. Como quase todo o carbono do biogás sai como metano, produz 83 % mais metano do que se o CO₂ fosse só separado.
 
 <Expert>
 
@@ -41,15 +41,15 @@ A instalação produz cerca de 1045 Nm³/h de biometano, perto de 6000 t por ano
 
 **A reação.** A metanação de Sabatier é muito exotérmica, ΔH₂₉₈ = −164,9 kJ/mol, e é favorecida a baixa temperatura e alta pressão. O calor desgasta o catalisador de níquel, sobretudo por sinterização.
 
-**O mercado.** Portugal tem como meta substituir 18,6 % do gás natural por biometano até 2040. Ao preço médio estimado para Portugal, 1,29 €/kg (Fernandes et al., 2023), a produção anual da instalação valeria cerca de 7,7 M€.
+**O mercado.** Portugal tem como meta substituir 18,6 % do gás natural por biometano até 2040. Ao preço médio estimado para Portugal, 1,29 €/kg (Fernandes et al., 2023), a produção anual da instalação valeria cerca de 8,5 M€.
 
-**A matéria-prima.** O substrato principal é chorume de bovino, com silagem de milho só como co-substrato, porque o biogás muito baseado em milho é questionado pelo uso do solo.
+**A matéria-prima.** O substrato principal é chorume de bovino, com silagem de milho só como co-substrato, porque o biogás muito baseado em milho é questionado pelo uso do solo. Cada um dá metade da matéria orgânica, mas o chorume é 82,6 % da massa da alimentação, 21,4 t/h no total. O biogás sai com 53,7 % de metano, 46,3 % de CO₂ (em base seca) e cerca de 570 ppm de H₂S.
 
 </Expert>
 
 ## O que fizemos
 
-Somos oito estudantes, no Projeto de Engenharia do Mestrado em Engenharia Química da FEUP. Simulámos a instalação completa em Aspen Plus V15, do estrume ao biometano, e dimensionámos e orçamentámos o equipamento principal.
+Somos oito estudantes, no Projeto de Engenharia do Mestrado em Engenharia Química da FEUP. Simulámos a instalação completa em Aspen Plus V15, do estrume ao biometano, otimizámos o ponto de operação e dimensionámos e orçamentámos o equipamento principal. A instalação fica na Zona Industrial e Logística de Sines, onde compra hidrogénio renovável ao polo de hidrogénio local.
 
 <Flow
   steps={[
@@ -65,7 +65,7 @@ Somos oito estudantes, no Projeto de Engenharia do Mestrado em Engenharia Quími
 
 <Expert>
 
-**Digestores.** Cinco tanques iguais, de aço-carbono com revestimento epóxi e isolamento, com 7198 m³ cada (26,5 m de diâmetro e 13,05 m de altura). Cada digestor primário recebe 5352,5 kg/h de alimentação com 1,6 % de sólidos e fica com ela 38 dias; o pós-digestor fica com a mistura 9,6 dias. Saem 1510 kg/h de biogás no total.
+**Digestores.** Cinco tanques iguais, de aço-carbono com revestimento epóxi e isolamento, com 7198 m³ cada (26,5 m de diâmetro e 13,05 m de altura). Cada digestor primário recebe 5352,5 kg/h de alimentação com 12,2 % de sólidos totais (1,6 % de cinzas) e fica com ela 38 dias; o pós-digestor fica com a mistura 9,6 dias. Saem 1510 kg/h de biogás no total.
 
 **Limpeza.** Três leitos em série, com sorventes que se substituem quando esgotam:
 
@@ -77,9 +77,9 @@ Somos oito estudantes, no Projeto de Engenharia do Mestrado em Engenharia Quími
 
 O último leito protege as membranas e o catalisador de níquel. Os dois últimos têm um leito de reserva, para trocar o sorvente sem parar a instalação.
 
-**Compressores.** Cinco, com 919 kW no total. O de hidrogénio (K-03) é alternativo, porque um centrífugo precisaria de demasiados rotores para um gás tão leve; os outros quatro são centrífugos.
+**Compressores.** Consomem 750,5 kW no ponto ótimo (modelo politrópico da GPSA), ou 0,68 kWh por Nm³ de metano. O de hidrogénio (K-03) é alternativo, porque um centrífugo precisaria de demasiados rotores para um gás tão leve; os outros são centrífugos.
 
-**Reatores de metanação.** Dois reatores multitubulares de leito fixo, R-301A e R-301B, cada um com 1500 tubos de 15 mm cheios de catalisador de níquel e um fluido térmico do lado da carcaça. A cinética é o modelo de Koschany et al. (2016), implementado em Aspen Plus.
+**Reatores de metanação.** Dois reatores multitubulares de leito fixo, R-301A e R-301B, cada um com 1500 tubos de 15 mm cheios de catalisador de níquel em alumina e um fluido térmico do lado da carcaça. A cinética é o modelo de Koschany et al. (2016), implementado em Aspen Plus. Para espalhar o calor da reação, o hidrogénio entra repartido pelos dois reatores (63,2 % antes do R-301A) e 33,8 % do retentado das membranas volta à entrada dos reatores.
 
 | | R-301A | R-301B |
 | --- | --- | --- |
@@ -88,6 +88,56 @@ O último leito protege as membranas e o catalisador de níquel. Os dois último
 | Calor retirado | 539 kW | 522 kW |
 | Temperatura máxima | 465 °C | 454 °C |
 | Velocidade espacial (GHSV) | 7484 h⁻¹ | 9322 h⁻¹ |
+
+**Modelo.** Os digestores usam o modelo NRTL, com os gases dissolvidos como componentes de Henry; as secções de gás a alta pressão, dos leitos de dessulfuração aos reatores, usam a equação de estado de Peng–Robinson. Os substratos não existem nas bases de dados do Aspen Plus, por isso são pseudo-componentes definidos pela sua composição elementar.
+
+</Expert>
+
+## Resultados: produto e otimização
+
+O biometano sai com 98,4 % de metano e 1,55 % de CO₂, dentro de todos os limites da ERSE que o modelo consegue avaliar. O biogás traz 26,8 kmol/h de metano e 23,1 kmol/h de CO₂; o produto leva 49,2 kmol/h de metano.
+
+Otimizámos o ciclo de membranas e reatores em Aspen Plus, pelo método SQP, com seis variáveis de operação. O objetivo era gastar o mínimo de eletricidade nos compressores por Nm³ de metano: a otimização cortou-a 39 %.
+
+<BarChart
+  title="Eletricidade dos compressores por Nm³ de metano"
+  unit="kWh/Nm³"
+  bars={[
+    { label: 'Ponto de partida', value: 1.208, display: '1,208' },
+    { label: 'Ponto ótimo', value: 0.734, display: '0,734', highlight: true },
+  ]}
+  caption="Consumo específico dos compressores no modelo de otimização em Aspen Plus V15. Fonte: simulação do projeto."
+/>
+
+<Expert>
+
+**O produto e os limites da ERSE.** O CH₄, o CO₂ e o H₂S do biogás estão em base seca; o biogás sai saturado de água.
+
+| Parâmetro | Biogás | Biometano | Limite da ERSE |
+| --- | --- | --- | --- |
+| CH₄ (mol %) | 53,7 | 98,4 | ≥ 90 |
+| CO₂ (mol %) | 46,3 | 1,55 | ≤ 4 |
+| H₂S (ppm) | 573 | 0,11 | ≤ 3,3 |
+| Água | 6,4 mol % | 22 ppm | Orvalho ≤ −8 °C |
+| Índice de Wobbe (MJ/m³(n)) | 21,4 | 52,0 | 48,17 a 57,66 |
+| Densidade relativa | 1,00 | 0,569 | 0,5549 a 0,7001 |
+
+O limite de H₂S da ERSE, 5 mg/m³(n) com o COS, foi convertido em ppm para comparar. Com 22 ppm de água, o ponto de orvalho é cerca de −30 °C a 16,7 bar; o limite aplica-se à pressão máxima da rede, e mesmo a 80 bar seria cerca de −14 °C. O O₂ e o CO não existem no modelo.
+
+**O ponto ótimo.**
+
+| Variável | Valor ótimo |
+| --- | --- |
+| Hidrogénio alimentado | 89,4 kmol/h (180,2 kg/h) |
+| Fração do retentado que volta aos reatores | 0,338 |
+| Fração do hidrogénio que entra antes do R-301A | 0,632 |
+| Temperatura de entrada nos reatores (E-301) | 314,1 °C |
+| Fluido térmico, R-301A / R-301B | 249,6 / 224,3 °C |
+| Temperatura máxima, R-301A / R-301B (resultado) | 465,0 / 453,6 °C |
+
+O ciclo de reciclagem converge num bloco Wegstein dentro da otimização, para cada passo do otimizador partir de um ciclo convergido. Os 0,734 kWh/Nm³ vêm do modelo de otimização; com o modelo politrópico usado no projeto dos compressores, o consumo é 750,5 kW, ou 0,68 kWh/Nm³.
+
+**Dois estados estacionários.** Os reatores arrefecidos podem ficar num estado aceso, com conversão alta, ou num estado apagado, em que a reação quase não arranca e a temperatura fica perto da de entrada. A solução depende das estimativas iniciais; a deste projeto é a acesa, como mostram as temperaturas máximas.
 
 </Expert>
 
@@ -161,19 +211,27 @@ O arrefecedor E-203 foi também projetado em detalhe em Aspen Exchanger Design &
 
 ## Como foi validado
 
+- O balanço mássico global fecha a menos de 0,001 %.
+- Um balanço de carbono feito à mão dá 49,16 kmol/h de metano no produto, contra 49,15 na simulação, e o hidrogénio alimentado é exatamente 4 vezes o CO₂ convertido, como pede a reação.
+- A temperatura máxima nos reatores, 465 °C, fica abaixo dos 500 a 550 °C que aguentam os catalisadores comerciais de níquel em alumina, como o METH 134.
+- O biometano cumpre os limites da ERSE de metano, CO₂, H₂S, ponto de orvalho, índice de Wobbe e densidade relativa.
 - A rede de permutadores atinge as metas de energia do pinch a 0,1 %.
 - O E-203, projetado em detalhe, precisa de menos área (1,2 m²) do que a estimativa do Energy Analyzer (2,17 m²), porque calcula os coeficientes a partir da geometria real.
 - Os digestores usam a correlação de Towler e Sinnott, dentro da sua gama de volume; a de Seider et al., extrapolada, daria cerca de 30 % menos.
 
 ## O que ainda não está bem
 
-- **O relatório não está terminado.** Ainda faltam a base de projeto, o fluxograma, a cinética em Aspen Plus, a avaliação económica, o local da instalação e a segurança.
-- **A cinética pode estar fora da sua validade.** Os reatores industriais costumam passar a gama de temperatura em que os modelos cinéticos foram medidos; o relatório descreve medidas para manter os reatores dentro dela, mas essa secção ainda não está escrita.
+- **O relatório não está terminado.** A base de projeto e o local da instalação já estão escritos; ainda faltam o fluxograma, a descrição do processo, a cinética em Aspen Plus, a avaliação económica completa e a segurança.
+- **A cinética é emprestada.** O modelo de Koschany et al. (2016) foi medido num catalisador de níquel em alumina parecido, não no nosso, e os reatores passam a gama de temperatura em que foi medido. Ainda não testámos como os resultados mudam com uma reação mais lenta ou mais rápida.
+- **O produto sai quente demais.** Sai das membranas a 40 °C, acima dos 35 °C permitidos na entrega à rede, por isso precisa de um pequeno arrefecedor (cerca de 3 kW) que não está na simulação.
+- **Nem tudo está no modelo.** O O₂, o CO, os siloxanos e o amoníaco não estão na simulação; o amoníaco formado nos digestores fica no digerido.
 - **Alguns custos são extrapolações.** Três compressores ficam abaixo da gama da sua correlação; três separadores e dois arrefecedores foram orçamentados no limite inferior, o custo mínimo.
 - **Alguns valores são típicos, não de fornecedor:** as capacidades dos sorventes, por exemplo. O aquecimento dos digestores não foi dimensionado.
 
 ## Próximos passos
 
+- Testar a cinética: repetir a otimização com a velocidade da reação a metade e a 1,5 vezes, para ver se o ponto ótimo e as temperaturas máximas se aguentam.
+- Acrescentar o arrefecedor do produto ao fluxograma e à lista de equipamento.
 - A avaliação económica, o local da instalação e a análise de segurança.
 - Afinar a rede de permutadores: um E-304 com mais folga de temperatura precisa de menos área, mas de mais calor do forno.
 - Aproveitar mais calor: dividir o E-303 em dois, para usar água de arrefecimento em vez de água gelada em cerca de 153 kW, e gerar vapor de baixa pressão com os cerca de 290 kW que saem dos compressores acima de 155 °C.
