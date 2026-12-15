@@ -1,0 +1,91 @@
+---
+// Mostradores (Triple Point: "valores em escalas antes de gráficos"). Um mostrador por valor, numa escala
+// de 270°, com a leitura exata numa janela por baixo. O ponteiro vai do zero ao valor quando o mostrador
+// entra no ecrã (src/scripts/dials.ts); sem JavaScript ou com movimento reduzido, já está no valor.
+// Os números ficam por fora das marcas, para o ponteiro nunca os tapar.
+import { fmt } from '../../lib/chart';
+
+interface Dial {
+  label: string;
+  value: number;
+  /** Texto da leitura, em vez do número formatado (ex.: "0,700"). */
+  display?: string;
+  /** Linha curta por baixo da leitura (ex.: o erro típico). */
+  note?: string;
+}
+
+interface Props {
+  title: string;
+  dials: Dial[];
+  /** Nome da grandeza na janela de leitura (ex.: "R²"). */
+  quantity: string;
+  min?: number;
+  max?: number;
+  /** Passo das marcas com número e das marcas pequenas. */
+  major?: number;
+  minor?: number;
+  caption: string;
+}
+
+const { title, dials, quantity, min = 0, max = 1, major = 0.2, minor = 0.05, caption } = Astro.props;
+// O MDX não verifica props obrigatórias: sem legenda (com a fonte), o build pára.
+if (!caption) throw new Error('Mostradores sem caption (a legenda tem de dizer a fonte).');
+const out = dials.find((d) => d.value < min || d.value > max);
+if (out) throw new Error(`"${title}": ${out.label} (${out.value}) está fora da escala ${min}–${max}.`);
+
+const SWEEP = 270;
+const angle = (v: number): number => -SWEEP / 2 + (SWEEP * (v - min)) / (max - min);
+const point = (v: number, r: number): [number, number] => {
+  const a = (angle(v) * Math.PI) / 180;
+  return [100 + r * Math.sin(a), 100 - r * Math.cos(a)];
+};
+// Contar marcas em inteiros evita erros de arredondamento (0,6 + 0,2 ≠ 0,8 em vírgula flutuante).
+const steps = (step: number): number[] =>
+  Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => Number((min + i * step).toFixed(10)));
+const majors = steps(major);
+const minors = steps(minor).filter((v) => !majors.some((m) => Math.abs(m - v) < 1e-9));
+const round = (n: number): number => Math.round(n * 100) / 100;
+---
+
+<figure class="chart dials-figure">
+  <p class="chart-title">{title}</p>
+  <div class="dials">
+    {
+      dials.map((dial, i) => (
+        <div class="dial" style={`--a: ${round(angle(dial.value))}deg; --rest: ${-SWEEP / 2}deg; --i: ${i}`}>
+          <svg class="dial-face" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="dial-disc" cx="100" cy="100" r="96" />
+            {minors.map((v) => {
+              const [x1, y1] = point(v, 58);
+              const [x2, y2] = point(v, 66);
+              return <line class="tick-minor" x1={round(x1)} y1={round(y1)} x2={round(x2)} y2={round(y2)} />;
+            })}
+            {majors.map((v) => {
+              const [x1, y1] = point(v, 52);
+              const [x2, y2] = point(v, 68);
+              const [tx, ty] = point(v, 82);
+              return (
+                <g>
+                  <line class="tick-major" x1={round(x1)} y1={round(y1)} x2={round(x2)} y2={round(y2)} />
+                  <text class="tick-num" x={round(tx)} y={round(ty)}>
+                    {fmt(v)}
+                  </text>
+                </g>
+              );
+            })}
+            <g class="dial-needle">
+              <line x1="100" y1="114" x2="100" y2="34" />
+            </g>
+            <circle class="dial-hub" cx="100" cy="100" r="7" />
+          </svg>
+          <div class="dial-label">{dial.label}</div>
+          <div class="dial-readout">
+            {quantity} <strong>{dial.display ?? fmt(dial.value)}</strong>
+          </div>
+          <div class="dial-note">{dial.note ?? ''}</div>
+        </div>
+      ))
+    }
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>

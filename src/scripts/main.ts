@@ -1,9 +1,11 @@
 // Ponto de entrada do JavaScript do site (incluído em Base.astro).
 import { initAscii } from './ascii-condense';
+import { initDials } from './dials';
 import { initLiquidGlass } from './liquid-glass';
 import { currentTheme, initThemeToggle } from './theme-toggle';
 
 initLiquidGlass();
+initDials();
 
 const ascii = initAscii(currentTheme);
 
