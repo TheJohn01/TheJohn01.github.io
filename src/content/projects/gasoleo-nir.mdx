@@ -290,6 +290,10 @@ Os quatro modelos usaram as mesmas amostras e o mesmo pré-tratamento, com as de
 
 </Expert>
 
+### O cetano: o NIR contra a fórmula da norma
+
+Há uma forma clássica de estimar o número de cetano sem motor: o índice de cetano da norma ASTM D976, calculado a partir da densidade e do BP50. Calculei-o com a densidade e o BP50 previstos pelo NIR, nas mesmas 96 amostras de teste. A fórmula erra 3,09 (correlação 0,81) e fica em média cerca de 2 pontos abaixo do cetano medido, provavelmente porque os aditivos sobem o cetano e não entram na fórmula. O modelo NIR direto erra 2,07 (correlação 0,84): mesmo sendo a propriedade mais difícil, o NIR ganha à fórmula da norma.
+
 ### Quando não confiar numa previsão
 
 Cada previsão vem com um aviso. O T² de Hotelling diz a que distância do centro do modelo está o espetro; o Q diz quanto dele o modelo não consegue explicar. Os limites vêm só do treino. Nas amostras de teste acima do limite de 99 %, o erro é 1,3 a 2,1 vezes maior em quase todas as propriedades.
@@ -504,6 +508,19 @@ Um modelo por grupo ficou pior do que o modelo global, sobretudo no grupo B. A P
 />
 
 </Expert>
+
+## O que mais o NIR poderia prever
+
+Os dados deste conjunto já estão todos usados: o ficheiro só tem estas seis propriedades medidas, e nenhuma base pública de espetros NIR de gasóleo tem outras medições que se possam juntar. A literatura mostra o que mais seria possível com outras medições. Em geral, o NIR prevê bem o que depende da composição dos hidrocarbonetos e mal o que depende de vestígios.
+
+| Propriedade | O que a literatura mostra | Com estes dados? |
+|---|---|---|
+| Índice de cetano (ASTM D976) | R² de validação cruzada 0,93 ([Koehler/RTA](https://koehlerinstrument.com/wp-content/uploads/2018/01/Comparison-of-Multiple-Performance-Properties-of-Diesel-Fuel-using-an-Innovative-Near-Infrared-Analyzer-designed-for-Field-Analysis.pdf)) | Sim: calcula-se com a densidade e o BP50 (acima) |
+| Destilação T10, T20, T90 | R² 0,72, 0,85 e 0,53 (Koehler/RTA) | Não: só há o T50 (o BP50) |
+| Pontos de turvação e de fluxação | R² 0,68 e 0,45 (Koehler/RTA) | Não; o ponto de congelação mede um efeito parecido |
+| Biodiesel (FAME) | Erro de 0,18 % numa gama de 0 a 10 % ([Wikberg et al., 2021](https://www.mdpi.com/2673-3994/2/2/11)) | Não: estas amostras não têm biodiesel declarado |
+| Ponto de inflamação | R² 0,37 (Koehler/RTA) | Não, e o NIR vê-o mal |
+| Enxofre, água | Sem bons resultados em fontes abertas: há demasiado pouco para o NIR ver | Não |
 
 ## O que fica
 
