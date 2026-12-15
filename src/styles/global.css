@@ -2094,3 +2094,67 @@ pre {
     bottom: 16px;
   }
 }
+
+/* Gráficos SVG já desenhados (SvgFigure.astro). Os nomes de cor dos SVG apontam para os tokens do tema:
+   sinal = --azure (vermelho FEUP no Triple Point), cinzento = --chart-2 (validado a 3:1 nos dois modos). */
+.svg-figure {
+  --signal-ink: var(--azure);
+  --line: var(--chart-2);
+  --casing: var(--faceplate);
+}
+.svg-figure .svg-scroll {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+.svg-figure .legend li {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.svg-figure .sw { display: inline-block; flex: none; }
+.svg-figure .sw.dot-ink, .svg-figure .sw.dot-red, .svg-figure .sw.dot-grey { width: 8px; height: 8px; border-radius: 999px; background: var(--ink); }
+.svg-figure .sw.dot-red { background: var(--signal-ink); }
+.svg-figure .sw.dot-grey { background: var(--line); }
+.svg-figure .sw.ring-red, .svg-figure .sw.ring-ink, .svg-figure .sw.ring-grey { width: 10px; height: 10px; border-radius: 999px; border: 1.5px solid var(--signal-ink); }
+.svg-figure .sw.ring-ink { border-color: var(--ink); border-width: 1px; }
+.svg-figure .sw.ring-grey { border-color: var(--line); }
+.svg-figure .sw.ln-ink, .svg-figure .sw.ln-grey, .svg-figure .sw.ln-red { width: 18px; height: 2px; background: var(--ink); }
+.svg-figure .sw.ln-grey { background: var(--line); }
+.svg-figure .sw.ln-red { background: var(--signal-ink); }
+.svg-figure .sw.ln-d, .svg-figure .sw.ln-red-d { width: 18px; height: 0; border-top: 1.5px dashed var(--ink); }
+.svg-figure .sw.ln-red-d { border-color: var(--signal-ink); }
+.svg-figure .sw.bar-ink, .svg-figure .sw.bar-red, .svg-figure .sw.bar-grey { width: 12px; height: 10px; border-radius: 2px; background: var(--ink); }
+.svg-figure .sw.bar-red { background: var(--signal-ink); }
+.svg-figure .sw.bar-grey { background: var(--line); }
+.svg-figure .sw.area { width: 14px; height: 10px; border-radius: 2px; background: var(--grille); }
+.svg-figure .sw.seq { width: 64px; height: 8px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--signal-ink) 28%, var(--faceplate)), var(--signal-ink)); }
+.svg-figure .ch{overflow:visible}
+.svg-figure .ch .gr{stroke:var(--hairline);stroke-width:1}
+.svg-figure .ch .ax{stroke:var(--line);stroke-width:1}
+.svg-figure .ch .tk,.svg-figure .ch .tk-ink,.svg-figure .ch .tk-red{font:400 11px var(--font-mono);fill:var(--ink-muted)}
+.svg-figure .ch .tk-ink{fill:var(--ink)}
+.svg-figure .ch .tk-red{fill:var(--signal-ink)}
+.svg-figure .ch .at{font:500 12px var(--font-sans);letter-spacing:.02em;fill:var(--ink-muted)}
+.svg-figure .ch .ttl{font:600 13px var(--font-sans);fill:var(--ink)}
+.svg-figure .ch .lab{font:400 11px var(--font-mono);fill:var(--ink)}
+.svg-figure .ch .e{text-anchor:end}.svg-figure .ch .m{text-anchor:middle}
+.svg-figure .ch .l-ink{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.svg-figure .ch .l-red{fill:none;stroke:var(--signal-ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.svg-figure .ch .l-grey{fill:none;stroke:var(--line);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.svg-figure .ch .ar-ctx{fill:var(--grille);opacity:.55}
+.svg-figure .ch .band{fill:var(--faceplate)}
+.svg-figure .ch .ref{stroke:var(--ink);stroke-width:1;stroke-dasharray:4 4;fill:none}
+.svg-figure .ch .ref99{stroke:var(--ink);stroke-width:1.2;fill:none}
+.svg-figure .ch .ref-red{stroke:var(--signal-ink);stroke-width:1.5;stroke-dasharray:4 4}
+.svg-figure .ch .d-grey,.svg-figure .ch .d-red,.svg-figure .ch .d-ink,.svg-figure .ch [class^="d-seq"]{fill:none;stroke-width:4.5;stroke-linecap:round}
+.svg-figure .ch .d-grey{stroke:var(--line);opacity:.75}
+.svg-figure .ch .d-red{stroke:var(--signal-ink)}
+.svg-figure .ch .d-ink{stroke:var(--ink)}
+.svg-figure .ch .d-seq1{stroke:var(--signal-ink);opacity:.28}.svg-figure .ch .d-seq2{stroke:var(--signal-ink);opacity:.44}
+.svg-figure .ch .d-seq3{stroke:var(--signal-ink);opacity:.62}.svg-figure .ch .d-seq4{stroke:var(--signal-ink);opacity:.78}
+.svg-figure .ch .d-seq5{stroke:var(--signal-ink);opacity:1}
+.svg-figure .ch .c-ink{fill:var(--ink)}.svg-figure .ch .c-red{fill:var(--signal-ink)}.svg-figure .ch .c-grey{fill:var(--line)}
+.svg-figure .ch .ring-red{fill:none;stroke:var(--signal-ink);stroke-width:1.6}
+.svg-figure .ch .ring-grey{fill:var(--casing);stroke:var(--line);stroke-width:1.6}
+.svg-figure .ch .ring-ink-s{fill:none;stroke:var(--ink);stroke-width:1;opacity:.4}
+.svg-figure .ch .bar-ink{fill:var(--ink)}.svg-figure .ch .bar-red{fill:var(--signal-ink)}.svg-figure .ch .bar-grey{fill:var(--line)}
+.svg-figure .ch circle[class^="c-"]:hover,.svg-figure .ch rect:hover{opacity:.7}

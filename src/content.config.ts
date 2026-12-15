@@ -7,7 +7,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /** Chaves das artes ASCII em src/assets/ascii/day (e dusk, quando existe versão escura). */
-export const ART_KEYS = ['battery', 'pinch', 'plant', 'reactor', 'wine'] as const;
+export const ART_KEYS = ['battery', 'nir', 'pinch', 'plant', 'reactor', 'wine'] as const;
 
 const link = z.object({
   label: z.string(),
