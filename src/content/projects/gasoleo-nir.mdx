@@ -110,7 +110,7 @@ Viscosidade e aromáticos estão medidos juntos em só 188 amostras. O trabalho 
 | 2.1 | aromáticos | espetro + viscosidade | medidos | 296 | msc · centred | 24 | 0,989 | 0,992 | **0,60** % massa |
 | 2.3 | aromáticos | espetro | medidos + preenchidos | 685 | msc · centred | 25 | 0,997 | 0,992 | **0,61** % massa |
 
-Nos passos 1.3 e 2.3 o treino inclui valores preenchidos pelo modelo, mas o teste continua a ser só com valores medidos. Os resultados desta página para a viscosidade e os aromáticos são os dos passos 1.1 e 2.1.
+Nos passos 1.3 e 2.3 o treino inclui valores preenchidos pelo modelo, mas o teste continua a ser só com valores medidos. Os resultados principais desta página usam, para as seis propriedades, só o espetro e só os valores medidos: na viscosidade é o passo 1.1; nos aromáticos é um modelo como o do passo 2.3, mas sem valores preenchidos (erro de 0,59 % massa, contra 0,60 no passo 2.1, que também usa a viscosidade).
 
 ### As regras comuns
 
@@ -130,7 +130,7 @@ Cinco das seis propriedades ficam bem previstas a partir do espetro, com R² de 
   quantity="R²"
   dials={[
     { label: 'Viscosidade', value: 0.985, display: '0,985', note: 'erro típico 0,065 cSt' },
-    { label: 'Aromáticos', value: 0.992, display: '0,992', note: 'erro típico 0,60 % massa' },
+    { label: 'Aromáticos', value: 0.992, display: '0,992', note: 'erro típico 0,59 % massa' },
     { label: 'BP50', value: 0.948, display: '0,948', note: 'erro típico 4,5 °C' },
     { label: 'Número de cetano', value: 0.7, display: '0,700', note: 'erro típico 2,1; o mais difícil' },
     { label: 'Densidade', value: 0.997, display: '0,997', note: 'erro típico 0,0009 g/mL' },
@@ -144,7 +144,7 @@ O R² diz quanto da variação de cada propriedade o modelo explica: 1 seria uma
 | Propriedade | Modelo escolhido | Entrada | Tamanho | Amostras treino / teste | R² CV | R² teste | RMSE teste | Gama medida |
 |---|---|---|---|---|---|---|---|---|
 | Viscosidade | PLS, escala de Walther | sg2 · centred | 23 componentes | 296 / 99 | 0,972 | 0,985 | 0,065 cSt | 1,12 a 4,05 cSt |
-| Aromáticos | PLS (espetro + viscosidade) | msc · centred | 24 componentes | 296 / 99 | 0,989 | 0,992 | 0,60 % massa | 8,3 a 47,2 % massa |
+| Aromáticos | PLS | msc · centred | 23 componentes | 296 / 99 | 0,989 | 0,992 | 0,59 % massa | 8,3 a 47,2 % massa |
 | BP50 | PLS | snv · autoscaled | 16 componentes | 296 / 99 | 0,963 | 0,948 | 4,50 °C | 182 a 297 °C |
 | Número de cetano | PLS | sg2 · autoscaled | 5 componentes | 285 / 96 | 0,553 | 0,700 | 2,07 | 36,9 a 61,3 |
 | Densidade | PLS | raw · autoscaled | 26 componentes | 296 / 99 | 0,995 | 0,997 | 0,0009 g/mL | 0,782 a 0,873 g/mL |
@@ -292,7 +292,7 @@ Os quatro modelos usaram as mesmas amostras e o mesmo pré-tratamento, com as de
 
 ### O cetano: o NIR contra a fórmula da norma
 
-Há uma forma clássica de estimar o número de cetano sem motor: o índice de cetano da norma ASTM D976, calculado a partir da densidade e do BP50. Calculei-o com a densidade e o BP50 previstos pelo NIR, nas mesmas 96 amostras de teste. A fórmula erra 3,09 (correlação 0,81) e fica em média cerca de 2 pontos abaixo do cetano medido, provavelmente porque os aditivos sobem o cetano e não entram na fórmula. O modelo NIR direto erra 2,07 (correlação 0,84): mesmo sendo a propriedade mais difícil, o NIR ganha à fórmula da norma.
+Há uma forma clássica de estimar o número de cetano sem motor: o índice de cetano da norma ASTM D976, calculado a partir da densidade e do BP50. Calculei-o com a densidade e o BP50 previstos pelo NIR, nas mesmas 96 amostras de teste. A fórmula erra 3,12 (correlação 0,82) e fica em média 2,2 pontos abaixo do cetano medido, provavelmente porque os aditivos sobem o cetano e não entram na fórmula. O modelo NIR direto erra 2,07 (correlação 0,84): mesmo sendo a propriedade mais difícil, o NIR ganha à fórmula da norma.
 
 ### Quando não confiar numa previsão
 
