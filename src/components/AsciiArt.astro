@@ -22,6 +22,8 @@ const { name, label, class: className, tones, accents, lightOnly } = Astro.props
 const text = artFor(name);
 // --ascii-cols: largura da arte em caracteres, para a caixa do projeto em destaque a encher (global.css).
 const cols = Math.max(...text.split('\n').map((line) => line.length));
+// --ascii-rows: altura em linhas, para as caixas dos cartões caberem também na altura.
+const rows = text.replace(/\n+$/, '').split('\n').length;
 // Sem tones, uma só camada, sem data-tone. Com tones, as camadas vão numa grelha e só a primeira leva a descrição.
 const layers = tones ? splitTones(text, accentsFor(accents, 'day', text), hasAccents(accents)) : [text];
 const Wrap = tones ? 'div' : Fragment;
@@ -34,7 +36,7 @@ const Wrap = tones ? 'div' : Fragment;
       const tone = tones ? i : undefined;
       const labelled = i === 0 && !!label;
       return (
-        <pre role={labelled ? 'img' : undefined} aria-label={labelled ? label : undefined} aria-hidden={labelled ? undefined : 'true'} data-ascii={name} data-light-only={lightOnly ? '' : undefined} data-tone={tone} data-accents={tones ? accents : undefined} class:list={['ascii', tone !== undefined && `tone-${tone}`, className]} style={`--ascii-cols: ${cols}`}>{layer}</pre>
+        <pre role={labelled ? 'img' : undefined} aria-label={labelled ? label : undefined} aria-hidden={labelled ? undefined : 'true'} data-ascii={name} data-light-only={lightOnly ? '' : undefined} data-tone={tone} data-accents={tones ? accents : undefined} class:list={['ascii', tone !== undefined && `tone-${tone}`, className]} style={`--ascii-cols: ${cols}; --ascii-rows: ${rows}`}>{layer}</pre>
       );
     })
   }
