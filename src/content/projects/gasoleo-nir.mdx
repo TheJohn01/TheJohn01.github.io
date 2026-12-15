@@ -63,46 +63,27 @@ Os espetros são de gasóleos de verão, medidos no Southwest Research Institute
 
 </Expert>
 
-## Resultados
+## Como foram feitos os modelos
 
-Cinco das seis propriedades ficam bem previstas a partir do espetro, com R² de 0,88 a 0,997 em amostras que os modelos nunca viram. O número de cetano fica só razoável: mede a ignição num motor, que depende de pormenores da composição que o NIR vê mal.
+As seis propriedades seguem a mesma receita. O que muda de uma para outra é só o que a validação cruzada escolhe em cada passo.
 
-<Dials
-  title="Quanto de cada propriedade o modelo explica (R² no conjunto de teste)"
-  quantity="R²"
-  dials={[
-    { label: 'Viscosidade', value: 0.985, display: '0,985', note: 'erro típico 0,065 cSt' },
-    { label: 'Aromáticos', value: 0.992, display: '0,992', note: 'erro típico 0,60 % massa' },
-    { label: 'BP50', value: 0.948, display: '0,948', note: 'erro típico 4,5 °C' },
-    { label: 'Número de cetano', value: 0.7, display: '0,700', note: 'erro típico 2,1; o mais difícil' },
-    { label: 'Densidade', value: 0.997, display: '0,997', note: 'erro típico 0,0009 g/mL' },
-    { label: 'Ponto de congelação', value: 0.878, display: '0,878', note: 'erro típico 4,0 °C' },
+<Flow
+  steps={[
+    { title: 'Separar o teste', text: '25 % das medições reais de cada propriedade ficam de fora, antes de tudo.' },
+    { title: 'Preparar o espetro', text: 'Seis pré-tratamentos e duas escalas; fica o melhor na validação cruzada.' },
+    { title: 'Escolher o modelo', text: 'PLS, PCR, random forest e rede neuronal; fica o melhor na validação cruzada.' },
+    { title: 'Confirmar', text: 'Erro nas amostras de teste, com um aviso quando o espetro sai do modelo.' },
   ]}
-  caption="R² de 1 seria uma previsão perfeita. Valores medidos em 96 a 99 amostras que nunca entraram no treino. No cetano, a validação cruzada dá só 0,55, a estimativa mais segura. Fonte: Resultados_Projeto5.xlsx e Resultados_Propriedades_Extra.xlsx do projeto."
+  caption="A receita comum às seis propriedades. Fonte: scripts do projeto (Main_File.py e Propriedades_Extra.py)."
 />
 
-O R² diz quanto da variação de cada propriedade o modelo explica: 1 seria uma previsão perfeita. Um modelo linear, a regressão PLS, ganhou em cinco das seis propriedades; no ponto de congelação ganhou uma rede neuronal.
+Duas propriedades têm um cuidado a mais. A viscosidade não varia em linha reta com a composição, por isso o modelo aprende-a na escala de Walther (ASTM D341) e converte o resultado de volta para cSt. E viscosidade e aromáticos, os dois alvos do trabalho de grupo, estão medidos em amostras diferentes: o método do grupo preenche os valores em falta de um para ajudar a prever o outro.
 
 <Expert>
 
-### Resumo dos seis modelos
+### O método do grupo: preencher valores em falta
 
-O ficheiro Diesel Properties da cadeira tem os mesmos 784 espetros, com mais quatro propriedades. Para cada uma testei PLS, PCR, random forest e rede neuronal, escolhi o melhor pela validação cruzada e confirmei no teste, com bootstrap da diferença para a PLS. Aqui não preencho valores: cada modelo usa só as amostras com essa propriedade medida.
-
-| Propriedade | Modelo escolhido | Entrada | Tamanho | Amostras treino / teste | R² CV | R² teste | RMSE teste | Gama medida |
-|---|---|---|---|---|---|---|---|---|
-| viscosidade | PLS, escala de Walther | sg2 · centred | 23 componentes | 296 / 99 | 0,972 | 0,985 | 0,065 cSt | 1,12 a 4,05 cSt |
-| aromáticos | PLS (espetro + viscosidade) | msc · centred | 24 componentes | 296 / 99 | 0,989 | 0,992 | 0,60 % massa | 8,3 a 47,2 % massa |
-| bp50 | PLS | snv · autoscaled | 16 componentes | 296 / 99 | 0,963 | 0,948 | 4,50 °C | 182 a 297 °C |
-| cetano | PLS | sg2 · autoscaled | 5 componentes | 285 / 96 | 0,553 | 0,700 | 2,07 | 36,9 a 61,3 |
-| densidade | PLS | raw · autoscaled | 26 componentes | 296 / 99 | 0,995 | 0,997 | 0,0009 g/mL | 0,782 a 0,873 g/mL |
-| congelação | rede neuronal (MLP) | sg2 · centred → 20 PC | 1 camada de 50 neurónios | 296 / 99 | 0,842 | 0,878 | 3,98 °C | −59,5 a 6,6 °C |
-
-Abaixo, cada propriedade tem os seus gráficos e a comparação dos quatro modelos. O T²/Q e o VIP usam as componentes da PLS, por isso são calculados para a PLS mesmo no ponto de congelação, onde ganha a rede neuronal.
-
-### O método do grupo
-
-Dois modelos PLS, em seis passos. Primeiro a viscosidade, depois os aromáticos, preenchendo pelo caminho os valores que faltam.
+Viscosidade e aromáticos estão medidos juntos em só 188 amostras. O trabalho de grupo usa dois modelos PLS em seis passos: primeiro a viscosidade, depois os aromáticos, preenchendo pelo caminho os valores que faltam. As outras quatro propriedades não precisam disto: cada modelo usa só as amostras com essa propriedade medida.
 
 <Flow
   steps={[
@@ -122,14 +103,6 @@ Dois modelos PLS, em seis passos. Primeiro a viscosidade, depois os aromáticos,
   caption="Modelo 2, os aromáticos. Fonte: enunciado do trabalho de grupo."
 />
 
-- **Teste justo.** Antes de tudo, 25 % dos valores reais de cada propriedade ficam de fora (99 amostras). Nunca são preenchidos nem entram no treino: testar com valores preenchidos pelo próprio modelo daria um R² artificialmente alto.
-- **Validação cruzada.** Cinco partes, com as amostras baralhadas. Sem baralhar, a escolha do modelo dependia da ordem das linhas do Excel.
-- **Quantas componentes.** De 1 a 30, fica o menor número cujo erro de validação cruzada não passa 5 % acima do melhor, para o modelo não decorar ruído. Uma regra absoluta (R² a menos de 0,01 do melhor) era permissiva demais: aromáticos 0,61 → 0,95 %.
-
-### Viscosidade e aromáticos
-
-Com 99 valores reais de teste em cada propriedade, a viscosidade fica com um erro de 0,065 cSt e os aromáticos com 0,60 % massa.
-
 | Passo | Prevê | A partir de | Valores de treino | Linhas | Pré-tratamento | Comp. | R² CV | R² teste | RMSE teste |
 |---|---|---|---|---|---|---|---|---|---|
 | 1.1 | viscosidade | espetro | medidos | 296 | sg2 · centred (Walther) | 23 | 0,972 | 0,985 | **0,065** cSt |
@@ -137,20 +110,56 @@ Com 99 valores reais de teste em cada propriedade, a viscosidade fica com um err
 | 2.1 | aromáticos | espetro + viscosidade | medidos | 296 | msc · centred | 24 | 0,989 | 0,992 | **0,60** % massa |
 | 2.3 | aromáticos | espetro | medidos + preenchidos | 685 | msc · centred | 25 | 0,997 | 0,992 | **0,61** % massa |
 
-Nos passos 1.3 e 2.3 o treino inclui valores preenchidos pelo modelo, mas o teste continua a ser só com valores medidos. Os pré-tratamentos (sg2, msc) e a escala de Walther vêm da minha extensão.
+Nos passos 1.3 e 2.3 o treino inclui valores preenchidos pelo modelo, mas o teste continua a ser só com valores medidos. Os resultados desta página para a viscosidade e os aromáticos são os dos passos 1.1 e 2.1.
 
-Na viscosidade, a validação cruzada é feita na escala de Walther, e os valores abaixo de 0 ficam cortados.
+### As regras comuns
+
+- **Teste justo.** Os valores de teste nunca são preenchidos nem entram no treino: testar com valores preenchidos pelo próprio modelo daria um R² artificialmente alto.
+- **Validação cruzada.** Cinco partes, com as amostras baralhadas. Sem baralhar, a escolha do modelo dependia da ordem das linhas do Excel.
+- **Quantas componentes.** De 1 a 30, fica o menor número cujo erro de validação cruzada não passa 5 % acima do melhor, para o modelo não decorar ruído. Uma regra absoluta (R² a menos de 0,01 do melhor) era permissiva demais: aromáticos 0,61 → 0,95 %.
+- **Diferenças verificadas.** Quando dois modelos ficaram perto, um bootstrap da diferença no teste diz se ela é real ou sorte.
+
+</Expert>
+
+## Resultados
+
+Cinco das seis propriedades ficam bem previstas a partir do espetro, com R² de 0,88 a 0,997 em amostras que os modelos nunca viram. O número de cetano fica só razoável: mede a ignição num motor, que depende de pormenores da composição que o NIR vê mal.
+
+<Dials
+  title="Quanto de cada propriedade o modelo explica (R² no conjunto de teste)"
+  quantity="R²"
+  dials={[
+    { label: 'Viscosidade', value: 0.985, display: '0,985', note: 'erro típico 0,065 cSt' },
+    { label: 'Aromáticos', value: 0.992, display: '0,992', note: 'erro típico 0,60 % massa' },
+    { label: 'BP50', value: 0.948, display: '0,948', note: 'erro típico 4,5 °C' },
+    { label: 'Número de cetano', value: 0.7, display: '0,700', note: 'erro típico 2,1; o mais difícil' },
+    { label: 'Densidade', value: 0.997, display: '0,997', note: 'erro típico 0,0009 g/mL' },
+    { label: 'Ponto de congelação', value: 0.878, display: '0,878', note: 'erro típico 4,0 °C' },
+  ]}
+  caption="R² de 1 seria uma previsão perfeita. Valores medidos em 96 a 99 amostras que nunca entraram no treino. No cetano, a validação cruzada dá só 0,55, a estimativa mais segura. Fonte: Resultados_Projeto5.xlsx e Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+O R² diz quanto da variação de cada propriedade o modelo explica: 1 seria uma previsão perfeita.
+
+| Propriedade | Modelo escolhido | Entrada | Tamanho | Amostras treino / teste | R² CV | R² teste | RMSE teste | Gama medida |
+|---|---|---|---|---|---|---|---|---|
+| Viscosidade | PLS, escala de Walther | sg2 · centred | 23 componentes | 296 / 99 | 0,972 | 0,985 | 0,065 cSt | 1,12 a 4,05 cSt |
+| Aromáticos | PLS (espetro + viscosidade) | msc · centred | 24 componentes | 296 / 99 | 0,989 | 0,992 | 0,60 % massa | 8,3 a 47,2 % massa |
+| BP50 | PLS | snv · autoscaled | 16 componentes | 296 / 99 | 0,963 | 0,948 | 4,50 °C | 182 a 297 °C |
+| Número de cetano | PLS | sg2 · autoscaled | 5 componentes | 285 / 96 | 0,553 | 0,700 | 2,07 | 36,9 a 61,3 |
+| Densidade | PLS | raw · autoscaled | 26 componentes | 296 / 99 | 0,995 | 0,997 | 0,0009 g/mL | 0,782 a 0,873 g/mL |
+| Ponto de congelação | rede neuronal (MLP) | sg2 · centred → 20 PC | 1 camada de 50 neurónios | 296 / 99 | 0,842 | 0,878 | 3,98 °C | −59,5 a 6,6 °C |
+
+<Expert>
+
+### Previsto contra medido, no teste
+
+Na viscosidade e nos aromáticos, o gráfico mostra também a escolha do número de componentes.
 
 <SvgFigure
   name="gasoleo-nir/step-1-1"
   legend={[['ln-ink', 'pré-tratamento escolhido'], ['ln-grey', 'espetro bruto, autoscaled'], ['ln-red-d', 'componentes escolhidas'], ['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo (99 %)'], ['ln-d', 'linha 1:1']]}
   caption="Passo 1.1, espetro → viscosidade (medidos). À esquerda, o R² de validação cruzada para 1 a 30 componentes; à direita, o previsto contra o medido no teste. Fonte: Resultados_Projeto5.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/step-1-3"
-  legend={[['ln-ink', 'pré-tratamento escolhido'], ['ln-grey', 'espetro bruto, autoscaled'], ['ln-red-d', 'componentes escolhidas'], ['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo (99 %)'], ['ln-d', 'linha 1:1']]}
-  caption="Passo 1.3, espetro → viscosidade (medidos + preenchidos). À esquerda, o R² de validação cruzada para 1 a 30 componentes; à direita, o previsto contra o medido no teste. Fonte: Resultados_Projeto5.xlsx do projeto."
 />
 
 <SvgFigure
@@ -160,56 +169,9 @@ Na viscosidade, a validação cruzada é feita na escala de Walther, e os valore
 />
 
 <SvgFigure
-  name="gasoleo-nir/step-2-3"
-  legend={[['ln-ink', 'pré-tratamento escolhido'], ['ln-grey', 'espetro bruto, autoscaled'], ['ln-red-d', 'componentes escolhidas'], ['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo (99 %)'], ['ln-d', 'linha 1:1']]}
-  caption="Passo 2.3, só o espetro → aromáticos (medidos + preenchidos). À esquerda, o R² de validação cruzada para 1 a 30 componentes; à direita, o previsto contra o medido no teste. Fonte: Resultados_Projeto5.xlsx do projeto."
-/>
-
-Nos aromáticos, a versão do grupo já era boa e nada a melhorou de forma clara. A viscosidade só melhorou a sério com a escala de Walther.
-
-### BP50
-
-Muito bom: erro de 4,5 °C numa gama de 182 a 297 °C. A PCR fica igual (o intervalo inclui o zero), mas precisa de 47 componentes contra 16 da PLS.
-
-<SvgFigure
-  name="gasoleo-nir/bpn50-models"
-  legend={[['bar-red', 'escolhido pela validação cruzada'], ['bar-ink', 'outros modelos']]}
-  caption="BP50: erro de teste dos quatro modelos, cada um com as definições escolhidas por validação cruzada. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
-/>
-
-<SvgFigure
   name="gasoleo-nir/bpn50-parity"
   legend={[['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo PLS (99 %)'], ['ln-d', 'linha 1:1']]}
   caption="BP50: previsto contra medido no teste, com o modelo escolhido. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/bpn50-t2q"
-  legend={[['dot-grey', 'treino'], ['ring-ink', 'amostras sem medição'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
-  caption="BP50: T² de Hotelling contra resíduos Q da PLS. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/bpn50-vip"
-  legend={[['ln-ink', 'VIP da PLS'], ['area', 'espetro médio'], ['ln-d', 'VIP = 1']]}
-  caption="BP50: VIP da PLS ao longo do espetro. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
-/>
-
-| Modelo | Definições (escolhidas por CV) | Melhor R² CV | R² teste | RMSE teste | Diferença p/ PLS (IC 95 %) |
-|---|---|---|---|---|---|
-| **PLS** (escolhido) | snv, autoscaled, 16 components | 0,965 | 0,948 | 4,50 | — |
-| PCR | n_components=47 | 0,962 | 0,953 | 4,27 | −0,57 a 0,14 |
-| random forest | n_components=20, min_samples_leaf=3 | 0,741 | 0,710 | 10,64 | 3,88 a 8,52 |
-| rede neuronal (MLP) | n_components=30, alpha=1, hidden_layer_sizes=(50,) | 0,947 | 0,932 | 5,15 | 0,09 a 1,25 |
-
-### Número de cetano
-
-A mais difícil: R² de validação cruzada de apenas 0,55. O R² de teste (0,70) é mais alto porque estas 96 amostras calharam mais fáceis; a validação cruzada é a estimativa mais segura. O número de cetano mede a ignição num motor, que depende de detalhes da composição que o NIR vê mal.
-
-<SvgFigure
-  name="gasoleo-nir/cn-models"
-  legend={[['bar-red', 'escolhido pela validação cruzada'], ['bar-ink', 'outros modelos']]}
-  caption="Número de cetano: erro de teste dos quatro modelos, cada um com as definições escolhidas por validação cruzada. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
 />
 
 <SvgFigure
@@ -219,15 +181,74 @@ A mais difícil: R² de validação cruzada de apenas 0,55. O R² de teste (0,70
 />
 
 <SvgFigure
-  name="gasoleo-nir/cn-t2q"
-  legend={[['dot-grey', 'treino'], ['ring-ink', 'amostras sem medição'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
-  caption="Número de cetano: T² de Hotelling contra resíduos Q da PLS. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+  name="gasoleo-nir/density-parity"
+  legend={[['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo PLS (99 %)'], ['ln-d', 'linha 1:1']]}
+  caption="Densidade: previsto contra medido no teste, com o modelo escolhido. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
 />
 
 <SvgFigure
-  name="gasoleo-nir/cn-vip"
-  legend={[['ln-ink', 'VIP da PLS'], ['area', 'espetro médio'], ['ln-d', 'VIP = 1']]}
-  caption="Número de cetano: VIP da PLS ao longo do espetro. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+  name="gasoleo-nir/freeze-point-parity"
+  legend={[['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo PLS (99 %)'], ['ln-d', 'linha 1:1']]}
+  caption="Ponto de congelação: previsto contra medido no teste, com o modelo escolhido. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+Os passos 1.3 e 2.3, treinados com os valores preenchidos:
+
+<SvgFigure
+  name="gasoleo-nir/step-1-3"
+  legend={[['ln-ink', 'pré-tratamento escolhido'], ['ln-grey', 'espetro bruto, autoscaled'], ['ln-red-d', 'componentes escolhidas'], ['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo (99 %)'], ['ln-d', 'linha 1:1']]}
+  caption="Passo 1.3, espetro → viscosidade (medidos + preenchidos). À esquerda, o R² de validação cruzada para 1 a 30 componentes; à direita, o previsto contra o medido no teste. Fonte: Resultados_Projeto5.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/step-2-3"
+  legend={[['ln-ink', 'pré-tratamento escolhido'], ['ln-grey', 'espetro bruto, autoscaled'], ['ln-red-d', 'componentes escolhidas'], ['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo (99 %)'], ['ln-d', 'linha 1:1']]}
+  caption="Passo 2.3, só o espetro → aromáticos (medidos + preenchidos). À esquerda, o R² de validação cruzada para 1 a 30 componentes; à direita, o previsto contra o medido no teste. Fonte: Resultados_Projeto5.xlsx do projeto."
+/>
+
+</Expert>
+
+### Que modelo ganha
+
+Um modelo linear, a regressão PLS, ganhou em cinco das seis propriedades. No ponto de congelação ganhou uma rede neuronal, e de forma estável. A PCR fica quase sempre ao nível da PLS, mas precisa de muito mais componentes. A random forest é a pior em todas: as árvores dão previsões em degraus e não extrapolam.
+
+<Expert>
+
+Os quatro modelos usaram as mesmas amostras e o mesmo pré-tratamento, com as definições escolhidas por validação cruzada. Na viscosidade e nos aromáticos entra também a PLS2, que prevê as duas de uma vez: perde porque elas têm pouca relação entre si (correlação 0,41) e só há 108 amostras com as duas medidas.
+
+<SvgFigure
+  name="gasoleo-nir/models-visc"
+  legend={[['bar-red', 'PLS (modelo principal)'], ['bar-ink', 'outros modelos, mesmas 296 linhas'], ['bar-grey', 'PLS2 e PLS1 com 108 linhas']]}
+  caption="Viscosidade: erro de teste de cada tipo de modelo. Fonte: Resultados_Projeto5.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/models-total"
+  legend={[['bar-red', 'PLS (modelo principal)'], ['bar-ink', 'outros modelos, mesmas 296 linhas'], ['bar-grey', 'PLS2 e PLS1 com 108 linhas']]}
+  caption="Aromáticos: erro de teste de cada tipo de modelo. Fonte: Resultados_Projeto5.xlsx do projeto."
+/>
+
+**BP50.** Muito bom: erro de 4,5 °C numa gama de 182 a 297 °C. A PCR fica igual (o intervalo inclui o zero), mas precisa de 47 componentes contra 16 da PLS.
+
+<SvgFigure
+  name="gasoleo-nir/bpn50-models"
+  legend={[['bar-red', 'escolhido pela validação cruzada'], ['bar-ink', 'outros modelos']]}
+  caption="BP50: erro de teste dos quatro modelos, cada um com as definições escolhidas por validação cruzada. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+| Modelo | Definições (escolhidas por CV) | Melhor R² CV | R² teste | RMSE teste | Diferença p/ PLS (IC 95 %) |
+|---|---|---|---|---|---|
+| **PLS** (escolhido) | snv, autoscaled, 16 components | 0,965 | 0,948 | 4,50 | — |
+| PCR | n_components=47 | 0,962 | 0,953 | 4,27 | −0,57 a 0,14 |
+| random forest | n_components=20, min_samples_leaf=3 | 0,741 | 0,710 | 10,64 | 3,88 a 8,52 |
+| rede neuronal (MLP) | n_components=30, alpha=1, hidden_layer_sizes=(50,) | 0,947 | 0,932 | 5,15 | 0,09 a 1,25 |
+
+**Número de cetano.** A mais difícil: R² de validação cruzada de apenas 0,55. O R² de teste (0,70) é mais alto porque estas 96 amostras calharam mais fáceis; a validação cruzada é a estimativa mais segura. O número de cetano mede a ignição num motor, que depende de detalhes da composição que o NIR vê mal.
+
+<SvgFigure
+  name="gasoleo-nir/cn-models"
+  legend={[['bar-red', 'escolhido pela validação cruzada'], ['bar-ink', 'outros modelos']]}
+  caption="Número de cetano: erro de teste dos quatro modelos, cada um com as definições escolhidas por validação cruzada. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
 />
 
 | Modelo | Definições (escolhidas por CV) | Melhor R² CV | R² teste | RMSE teste | Diferença p/ PLS (IC 95 %) |
@@ -237,32 +258,12 @@ A mais difícil: R² de validação cruzada de apenas 0,55. O R² de teste (0,70
 | random forest | n_components=20, min_samples_leaf=1 | 0,464 | 0,591 | 2,42 | 0,05 a 0,65 |
 | rede neuronal (MLP) | n_components=20, alpha=1, hidden_layer_sizes=(50,) | 0,546 | 0,589 | 2,42 | 0,11 a 0,61 |
 
-### Densidade
-
-Quase perfeita: a densidade depende da composição, e é a composição que o espetro mede. A PLS ganha à PCR por pouco, mas o intervalo não inclui o zero.
+**Densidade.** Quase perfeita: a densidade depende da composição, e é a composição que o espetro mede. A PLS ganha à PCR por pouco, mas o intervalo não inclui o zero.
 
 <SvgFigure
   name="gasoleo-nir/density-models"
   legend={[['bar-red', 'escolhido pela validação cruzada'], ['bar-ink', 'outros modelos']]}
   caption="Densidade: erro de teste dos quatro modelos, cada um com as definições escolhidas por validação cruzada. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/density-parity"
-  legend={[['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo PLS (99 %)'], ['ln-d', 'linha 1:1']]}
-  caption="Densidade: previsto contra medido no teste, com o modelo escolhido. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/density-t2q"
-  legend={[['dot-grey', 'treino'], ['ring-ink', 'amostras sem medição'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
-  caption="Densidade: T² de Hotelling contra resíduos Q da PLS. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/density-vip"
-  legend={[['ln-ink', 'VIP da PLS'], ['area', 'espetro médio'], ['ln-d', 'VIP = 1']]}
-  caption="Densidade: VIP da PLS ao longo do espetro. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
 />
 
 | Modelo | Definições (escolhidas por CV) | Melhor R² CV | R² teste | RMSE teste | Diferença p/ PLS (IC 95 %) |
@@ -272,32 +273,12 @@ Quase perfeita: a densidade depende da composição, e é a composição que o e
 | random forest | n_components=10, min_samples_leaf=3 | 0,810 | 0,768 | 0,0077 | 0,0039 a 0,0099 |
 | rede neuronal (MLP) | n_components=30, alpha=1, hidden_layer_sizes=(50,) | 0,980 | 0,987 | 0,0019 | 0,0006 a 0,0013 |
 
-### Ponto de congelação
-
-Aqui ganha a rede neuronal, e de forma estável: com cinco sementes diferentes e com redes maiores fica sempre melhor do que a PLS. Uma explicação possível é que o gasóleo congela quando as parafinas mais pesadas cristalizam, e isso não cresce em linha reta com o espetro. É uma hipótese, não está provado.
+**Ponto de congelação.** Aqui ganha a rede neuronal, e de forma estável: com cinco sementes diferentes e com redes maiores fica sempre melhor do que a PLS. Uma explicação possível é que o gasóleo congela quando as parafinas mais pesadas cristalizam, e isso não cresce em linha reta com o espetro. É uma hipótese, não está provado.
 
 <SvgFigure
   name="gasoleo-nir/freeze-point-models"
   legend={[['bar-red', 'escolhido pela validação cruzada'], ['bar-ink', 'outros modelos']]}
   caption="Ponto de congelação: erro de teste dos quatro modelos, cada um com as definições escolhidas por validação cruzada. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/freeze-point-parity"
-  legend={[['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo PLS (99 %)'], ['ln-d', 'linha 1:1']]}
-  caption="Ponto de congelação: previsto contra medido no teste, com o modelo escolhido. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/freeze-point-t2q"
-  legend={[['dot-grey', 'treino'], ['ring-ink', 'amostras sem medição'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
-  caption="Ponto de congelação: T² de Hotelling contra resíduos Q da PLS. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/freeze-point-vip"
-  legend={[['ln-ink', 'VIP da PLS'], ['area', 'espetro médio'], ['ln-d', 'VIP = 1']]}
-  caption="Ponto de congelação: VIP da PLS ao longo do espetro. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
 />
 
 | Modelo | Definições (escolhidas por CV) | Melhor R² CV | R² teste | RMSE teste | Diferença p/ PLS (IC 95 %) |
@@ -309,18 +290,126 @@ Aqui ganha a rede neuronal, e de forma estável: com cinco sementes diferentes e
 
 </Expert>
 
-## O que melhorei depois da entrega
+### Quando não confiar numa previsão
 
-Testei 21 ideias para melhorar os modelos, sempre com o mesmo conjunto de teste, e mostro-as todas em "Mais detalhes", também as que não resultaram. Ficaram estas:
+Cada previsão vem com um aviso. O T² de Hotelling diz a que distância do centro do modelo está o espetro; o Q diz quanto dele o modelo não consegue explicar. Os limites vêm só do treino. Nas amostras de teste acima do limite de 99 %, o erro é 1,3 a 2,1 vezes maior em quase todas as propriedades.
 
-- **A escala de Walther na viscosidade**, que reduziu o erro para metade (abaixo).
-- **Quatro propriedades novas:** BP50, número de cetano, densidade e ponto de congelação.
-- **Um aviso de amostras fora do modelo**, para saber quando não confiar numa previsão: nessas amostras, o erro chega a ser 2,1 vezes maior.
+<SvgFigure
+  name="gasoleo-nir/ratio"
+  legend={[['bar-ink', 'viscosidade e aromáticos, por passo'], ['bar-grey', 'BP50, cetano, densidade e congelação (PLS)'], ['ln-d', 'mesmo erro dentro e fora']]}
+  caption="Erro de teste fora do modelo a dividir pelo erro dentro do modelo. Na viscosidade, depois da escala de Walther, a diferença quase desapareceu (1,0 a 1,2 vezes). Fonte: Resultados_Projeto5.xlsx e Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+<Expert>
+
+Passam o limite de 99 % mais amostras de treino do que o esperado (cerca de 7 % em vez de 1 %): os espetros não formam um grupo homogéneo (ver "Dois grupos de espetros", mais abaixo). O T²/Q usa as componentes da PLS, por isso é calculado para a PLS mesmo no ponto de congelação; o aviso de espetro fora do modelo vale para qualquer modelo.
+
+<SvgFigure
+  name="gasoleo-nir/t2q-1-1"
+  legend={[['dot-grey', 'treino'], ['ring-ink', 'valores preenchidos'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
+  caption="Passo 1.1: T² de Hotelling contra resíduos Q, com os limites tirados do treino. Fonte: Resultados_Projeto5.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/t2q-2-1"
+  legend={[['dot-grey', 'treino'], ['ring-ink', 'valores preenchidos'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
+  caption="Passo 2.1: T² de Hotelling contra resíduos Q, com os limites tirados do treino. Fonte: Resultados_Projeto5.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/bpn50-t2q"
+  legend={[['dot-grey', 'treino'], ['ring-ink', 'amostras sem medição'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
+  caption="BP50: T² de Hotelling contra resíduos Q da PLS. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/cn-t2q"
+  legend={[['dot-grey', 'treino'], ['ring-ink', 'amostras sem medição'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
+  caption="Número de cetano: T² de Hotelling contra resíduos Q da PLS. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/density-t2q"
+  legend={[['dot-grey', 'treino'], ['ring-ink', 'amostras sem medição'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
+  caption="Densidade: T² de Hotelling contra resíduos Q da PLS. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/freeze-point-t2q"
+  legend={[['dot-grey', 'treino'], ['ring-ink', 'amostras sem medição'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
+  caption="Ponto de congelação: T² de Hotelling contra resíduos Q da PLS. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/t2q-1-3"
+  legend={[['dot-grey', 'treino'], ['ring-ink', 'valores preenchidos'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
+  caption="Passo 1.3: T² de Hotelling contra resíduos Q, com os limites tirados do treino. Fonte: Resultados_Projeto5.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/t2q-2-3"
+  legend={[['dot-grey', 'treino'], ['ring-ink', 'valores preenchidos'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
+  caption="Passo 2.3: T² de Hotelling contra resíduos Q, com os limites tirados do treino. Fonte: Resultados_Projeto5.xlsx do projeto."
+/>
+
+</Expert>
+
+### Que zonas do espetro contam
+
+O VIP mede o peso de cada comprimento de onda nas previsões; acima de 1 é mais importante do que a média. Os modelos usam sobretudo as duas bandas de absorção das ligações C–H (cerca de 1025–1085 nm e 1225–1310 nm) e a subida acima de 1500 nm. O ponto de congelação apoia-se mais na primeira banda; no cetano a importância fica espalhada, o que condiz com o modelo mais fraco.
+
+<Expert>
+
+<SvgFigure
+  name="gasoleo-nir/vip-main"
+  legend={[['ln-ink', 'passo 1.1'], ['ln-red', 'passo 2.1'], ['ln-grey', 'passos 1.3 e 2.3'], ['area', 'espetro médio'], ['ln-d', 'VIP = 1']]}
+  caption="VIP de cada comprimento de onda nos quatro passos. No passo 2.1 a variável mais importante nem é um comprimento de onda: é a viscosidade, com VIP 13,0. Fonte: Resultados_Projeto5.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/bpn50-vip"
+  legend={[['ln-ink', 'VIP da PLS'], ['area', 'espetro médio'], ['ln-d', 'VIP = 1']]}
+  caption="BP50: VIP da PLS ao longo do espetro. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/cn-vip"
+  legend={[['ln-ink', 'VIP da PLS'], ['area', 'espetro médio'], ['ln-d', 'VIP = 1']]}
+  caption="Número de cetano: VIP da PLS ao longo do espetro. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/density-vip"
+  legend={[['ln-ink', 'VIP da PLS'], ['area', 'espetro médio'], ['ln-d', 'VIP = 1']]}
+  caption="Densidade: VIP da PLS ao longo do espetro. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/freeze-point-vip"
+  legend={[['ln-ink', 'VIP da PLS'], ['area', 'espetro médio'], ['ln-d', 'VIP = 1']]}
+  caption="Ponto de congelação: VIP da PLS ao longo do espetro. Fonte: Resultados_Propriedades_Extra.xlsx do projeto."
+/>
+
+No cetano e no ponto de congelação, o VIP fica plano nos últimos pontos (1536–1550 nm): é um efeito do filtro Savitzky-Golay na ponta do espetro, não é química.
+
+</Expert>
+
+## O que testei para melhorar
+
+Depois da entrega, testei 21 ideias, sempre com o mesmo conjunto de teste. Ficaram quatro:
+
+- **A escala de Walther na viscosidade**, que reduziu o erro para metade: de 0,131 para 0,065 cSt.
+- **Quatro propriedades novas**, com a rede neuronal no ponto de congelação.
+- **O aviso de amostras fora do modelo** (T² e Q).
 - **Uma auditoria ao código**, com testes automáticos às contas mais delicadas.
 
-### A ideia que resultou: a escala de Walther
+E não ajudaram:
 
-A viscosidade não varia em linha reta com a composição. Na engenharia de combustíveis usa-se a escala de Walther, da norma ASTM D341, onde essa relação fica quase reta: w = log₁₀(log₁₀(ν + 0,7)). A PLS é um modelo linear, por isso treinei-a nessa escala e converto as previsões de volta para cSt. O erro de teste do passo 1.1 caiu de 0,131 para 0,065 cSt (R² de 0,941 para 0,985).
+- **Outros pré-tratamentos dos espetros:** diferenças do tamanho do acaso, porque os espetros já vêm limpos.
+- **Um modelo por grupo de espetros:** cada modelo fica com metade dos dados.
+- **Usar só os comprimentos de onda mais importantes (VIP &gt; 1):** a informação está espalhada pelo espetro.
+- **Modelos mais complexos** (random forest, SVR, redes maiores, médias de modelos): nenhum ganhou de forma clara.
+- **Tirar do treino as amostras fora do modelo** e **transformações automáticas do valor a prever:** resultados instáveis.
 
 <SvgFigure
   name="gasoleo-nir/evo-visc"
@@ -329,16 +418,18 @@ A viscosidade não varia em linha reta com a composição. Na engenharia de comb
 
 <Expert>
 
-O intervalo bootstrap de 95 % da diferença vai de −0,085 a −0,046 cSt. Não inclui o zero, por isso a melhoria é real e não sorte do teste. Bónus: antes, 6 valores preenchidos ficavam abaixo do menor valor medido (1,12 cSt), o mais baixo em 0,89; na escala de Walther o mais baixo passou a 1,19. Isto também explicou a pista da ronda 8, em que a rede neuronal parecia melhor na viscosidade: era esta curvatura.
+### A escala de Walther
+
+w = log₁₀(log₁₀(ν + 0,7)). Nesta escala, a relação entre a viscosidade e a composição fica quase reta, e a PLS é um modelo linear. O R² de teste do passo 1.1 subiu de 0,941 para 0,985. O intervalo bootstrap de 95 % da diferença vai de −0,085 a −0,046 cSt: não inclui o zero, por isso a melhoria é real. Bónus: antes, 6 valores preenchidos ficavam abaixo do menor valor medido (1,12 cSt), o mais baixo em 0,89; na escala de Walther o mais baixo passou a 1,19. Isto também explicou a pista da ronda 8, em que a rede neuronal parecia melhor na viscosidade: era esta curvatura.
 
 <SvgFigure
   name="gasoleo-nir/evo-total"
   caption="Erro de teste dos aromáticos ao longo das rondas: sempre perto de 0,6 % massa. Fonte: Alteracoes_Main_File.txt do projeto."
 />
 
-### Tudo o que testei
+### As 21 ideias
 
-Cada ideia foi escolhida só com o treino (validação cruzada) e depois confirmada no mesmo conjunto de teste. Quando duas opções ficaram perto, usei bootstrap para ver se a diferença era real ou sorte do teste. Mostro também as 21 ideias que testei, incluindo as que não resultaram: saber o que não ajuda também é um resultado.
+Cada ideia foi escolhida só com o treino e confirmada no mesmo teste. As rondas 1 a 6 são a base do grupo; as rondas 7 a 12 são a minha extensão.
 
 | Ronda | Ideia | Efeito no erro de teste (RMSE) | Veredicto |
 |---|---|---|---|
@@ -364,13 +455,9 @@ Cada ideia foi escolhida só com o treino (validação cruzada) e depois confirm
 | 11 | PLS na escala de Walther, log(log(ν + 0,7)), da norma ASTM D341 | viscosidade 0,131 → 0,065 cSt (passo 1.1) e 0,135 → 0,063 (passo 1.3) | **Adotado** |
 | 12 | Auditoria ao código: testes automáticos, funções partilhadas em vez de cópias, escolha justa do melhor modelo, avisos claros | resultados iguais (diferenças &lt; 10⁻¹³) | **Adotado** |
 
-As rondas 1 a 6 são a base do grupo; as rondas 7 a 12 são a minha extensão.
-
 ### Pré-tratamento dos espetros
 
-Testei 6 pré-tratamentos × 2 escalas × 30 números de componentes: 360 modelos por passo, escolhidos pela validação cruzada. As diferenças ficaram do tamanho do acaso com 99 amostras de teste, porque os espetros deste conjunto já vêm limpos.
-
-As derivadas só funcionam com "centred": com autoscaling, as zonas planas, que depois da derivada são quase só ruído, ganham o mesmo peso que as bandas.
+6 pré-tratamentos × 2 escalas × 30 números de componentes: 360 modelos por passo. As derivadas só funcionam com "centred": com autoscaling, as zonas planas, que depois da derivada são quase só ruído, ganham o mesmo peso que as bandas.
 
 <SvgFigure
   name="gasoleo-nir/pretreat-1-1"
@@ -393,42 +480,9 @@ As derivadas só funcionam com "centred": com autoscaling, as zonas planas, que 
   caption="Passo 2.3: R² de validação cruzada de cada pré-tratamento, com as duas escalas. Fonte: Resultados_Projeto5.xlsx do projeto."
 />
 
-### Amostras fora do modelo: T² e Q
-
-O T² de Hotelling diz a que distância do centro do modelo está uma amostra; o Q diz quanto do espetro o modelo não consegue explicar. Os limites de 95 % e 99 % vêm só das amostras de treino. Nos aromáticos e nas propriedades novas, o erro das amostras acima do limite de 99 % é 1,3 a 2,1 vezes maior. Por isso ficou como aviso.
-
-<SvgFigure
-  name="gasoleo-nir/ratio"
-  legend={[['bar-ink', 'viscosidade e aromáticos'], ['bar-grey', 'propriedades novas (PLS)'], ['ln-d', 'mesmo erro dentro e fora']]}
-  caption="Erro de teste fora do modelo a dividir pelo erro dentro do modelo. Na viscosidade, depois da escala de Walther, a diferença quase desapareceu (1,0 a 1,2 vezes). Fonte: Resultados_Projeto5.xlsx e Resultados_Propriedades_Extra.xlsx do projeto."
-/>
-
-Passam o limite de 99 % mais amostras de treino do que o esperado (cerca de 7 % em vez de 1 %): os espetros não formam um grupo homogéneo. A secção seguinte explica porquê.
-
-<SvgFigure
-  name="gasoleo-nir/t2q-1-1"
-  legend={[['dot-grey', 'treino'], ['ring-ink', 'valores preenchidos'], ['dot-red', 'teste'], ['ln-d', 'limite de 95 %'], ['ln-ink', 'limite de 99 %']]}
-  caption="Passo 1.1: T² de Hotelling contra resíduos Q, com os limites tirados do treino. Fonte: Resultados_Projeto5.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/t2q-1-3"
-  caption="Passo 1.3: T² de Hotelling contra resíduos Q, com os limites tirados do treino. Fonte: Resultados_Projeto5.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/t2q-2-1"
-  caption="Passo 2.1: T² de Hotelling contra resíduos Q, com os limites tirados do treino. Fonte: Resultados_Projeto5.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/t2q-2-3"
-  caption="Passo 2.3: T² de Hotelling contra resíduos Q, com os limites tirados do treino. Fonte: Resultados_Projeto5.xlsx do projeto."
-/>
-
 ### Dois grupos de espetros
 
-Com MSC, uma PCA de duas componentes e k-means, os espetros dividem-se em dois grupos: A, com 522 amostras, e B, com 262. As propriedades são iguais nos dois (viscosidade média 2,52 e 2,51 cSt; aromáticos 31,0 e 30,1 %), por isso a diferença está na medição e não no gasóleo. O grupo B aparece em blocos que seguem a numeração das amostras: a explicação mais provável é uma mudança nas condições de medição ao longo do tempo, mas estes dados não chegam para o confirmar.
+Com MSC, uma PCA de duas componentes e k-means, os espetros dividem-se em dois grupos: A, com 522 amostras, e B, com 262. As propriedades são iguais nos dois (viscosidade média 2,52 e 2,51 cSt; aromáticos 31,0 e 30,1 %), por isso a diferença está na medição e não no gasóleo. O grupo B aparece em blocos que seguem a numeração das amostras: a explicação mais provável é uma mudança nas condições de medição ao longo do tempo, mas estes dados não chegam para o confirmar. No treino, o grupo B passa o limite de T² cerca de duas vezes mais do que o A.
 
 <SvgFigure
   name="gasoleo-nir/groups"
@@ -436,9 +490,7 @@ Com MSC, uma PCA de duas componentes e k-means, os espetros dividem-se em dois g
   caption="Os dois grupos de espetros, nas duas primeiras componentes da PCA depois de MSC, e ao longo da numeração das amostras. Fonte: Resultados_Projeto5.xlsx do projeto."
 />
 
-Um modelo por grupo ficou pior do que o modelo global, sobretudo no grupo B, que tem menos amostras. A PLS global usa uma componente para absorver a diferença entre grupos e aproveita o dobro dos dados.
-
-No treino, o grupo B passa o limite de T² cerca de duas vezes mais do que o A.
+Um modelo por grupo ficou pior do que o modelo global, sobretudo no grupo B. A PLS global usa uma componente para absorver a diferença entre grupos e aproveita o dobro dos dados.
 
 <SvgFigure
   name="gasoleo-nir/group-models-1-1"
@@ -451,40 +503,7 @@ No treino, o grupo B passa o limite de T² cerca de duas vezes mais do que o A.
   caption="Passo 2.1: erro de teste do modelo global e de um modelo por grupo. Fonte: Resultados_Projeto5.xlsx do projeto."
 />
 
-### Que comprimentos de onda contam: VIP
-
-O VIP mede o peso de cada variável nas previsões; acima de 1 é mais importante do que a média. Os modelos usam sobretudo as duas bandas de absorção das ligações C–H (cerca de 1025–1085 nm e 1225–1310 nm) e a subida acima de 1500 nm. Ficar só com as variáveis de VIP &gt; 1 piorou sempre o erro: a informação está espalhada pelo espetro, e a PLS já dá pouco peso às zonas inúteis.
-
-<SvgFigure
-  name="gasoleo-nir/vip-main"
-  legend={[['ln-ink', 'passo 1.1'], ['ln-red', 'passo 2.1'], ['ln-grey', 'passos 1.3 e 2.3'], ['area', 'espetro médio'], ['ln-d', 'VIP = 1']]}
-  caption="VIP de cada comprimento de onda nos quatro passos. No passo 2.1 a variável mais importante nem é um comprimento de onda: é a viscosidade, com VIP 13,0. Fonte: Resultados_Projeto5.xlsx do projeto."
-/>
-
-### Outros modelos
-
-PCR, random forest e rede neuronal usaram as mesmas amostras e o mesmo pré-tratamento da PLS, com as definições escolhidas por validação cruzada. A PCR fica ao nível da PLS mas precisa do dobro das componentes. A random forest é a pior: as árvores dão previsões em degraus e não extrapolam. A PLS2, que prevê as duas propriedades de uma vez, perde porque elas têm pouca relação entre si (correlação 0,41) e só há 108 amostras com as duas medidas.
-
-<SvgFigure
-  name="gasoleo-nir/models-visc"
-  legend={[['bar-red', 'PLS (modelo principal)'], ['bar-ink', 'outros modelos, mesmas 296 linhas'], ['bar-grey', 'PLS2 e PLS1 com 108 linhas']]}
-  caption="Viscosidade: erro de teste de cada tipo de modelo. Fonte: Resultados_Projeto5.xlsx do projeto."
-/>
-
-<SvgFigure
-  name="gasoleo-nir/models-total"
-  caption="Aromáticos: erro de teste de cada tipo de modelo. Fonte: Resultados_Projeto5.xlsx do projeto."
-/>
-
 </Expert>
-
-## Como foi testado
-
-- **Um teste justo.** Antes de tudo, 25 % dos valores medidos de cada propriedade ficaram de fora. Nunca entram no treino, e todos os resultados desta página vêm dessas amostras.
-- **Escolhas feitas só com o treino.** O pré-tratamento dos espetros, o tamanho de cada modelo e o tipo de modelo foram escolhidos por validação cruzada, sem olhar para o teste.
-- **Diferenças verificadas.** Quando duas opções ficaram perto, usei bootstrap para ver se a diferença era real ou sorte do teste.
-
-O método completo, passo a passo, está em "Mais detalhes" dos resultados.
 
 ## O que fica
 
