@@ -1,0 +1,37 @@
+---
+// Gráfico já desenhado em SVG (src/assets/charts), para gráficos que os outros componentes não fazem
+// (ex.: dispersões com centenas de pontos). As cores vêm das classes do SVG e dos tokens do tema (global.css).
+// HTML simples, sem JavaScript.
+const files = import.meta.glob<string>('../../assets/charts/**/*.svg', { query: '?raw', import: 'default', eager: true });
+
+interface Props {
+  /** Caminho em src/assets/charts, sem ".svg" (ex.: "gasoleo-nir/spectra"). */
+  name: string;
+  /** Legenda: [tipo de marca, texto]. Tipos: dot-*, ring-*, ln-*, ln-d, ln-red-d, bar-*, area, seq. */
+  legend?: [string, string][];
+  caption: string;
+}
+
+const { name, legend = [], caption } = Astro.props;
+// O MDX não verifica props obrigatórias: sem legenda (com a fonte), o build pára.
+if (!caption) throw new Error('Gráfico sem caption (a legenda tem de dizer a fonte).');
+const svg = files[`../../assets/charts/${name}.svg`];
+if (!svg) throw new Error(`Gráfico em falta: src/assets/charts/${name}.svg`);
+---
+
+<figure class="chart svg-figure">
+  {
+    legend.length > 0 && (
+      <ul class="legend">
+        {legend.map(([kind, text]) => (
+          <li>
+            <span class={`sw ${kind}`} aria-hidden="true" />
+            {text}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <div class="svg-scroll" set:html={svg} />
+  <figcaption>{caption}</figcaption>
+</figure>
