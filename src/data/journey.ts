@@ -72,7 +72,7 @@ export const experience: readonly ExperienceItem[] = [
     place: 'Oliveira de Azeméis',
     website: 'https://www.simoldes.com',
     logo: 'simoldes',
-    text: 'Análises laboratoriais de formaldeído na indústria de polímeros. Fiz a revisão integral do protocolo de análise e reescrevi-o, com modificações e acrescentos, para o tornar mais claro.',
+    text: 'Implementei o método da norma PV 3925 (Volkswagen) para medir a emissão de formaldeído de plásticos do interior automóvel, por espetroscopia UV-Vis após a reação de Hantzsch. Padronizei a solução-mãe por titulação iodométrica, tracei a reta de calibração e fiz ensaios de humidade e de emissão em termoplásticos com diferentes cargas e aditivos. Revi também a ficha de instrução do ensaio.',
   },
   {
     period: 'Agosto — setembro de 2023',
@@ -110,7 +110,7 @@ export const skills: readonly SkillGroup[] = [
   {
     emoji: '🧪',
     label: 'Laboratório',
-    items: ['Espetroscopia UV-Vis', 'Controlo de qualidade', 'Preparação de soluções'],
+    items: ['Espetroscopia UV-Vis', 'Titulação iodométrica', 'Controlo de qualidade', 'Preparação de soluções'],
   },
   { emoji: '🏭', label: 'Processos', items: ['Tratamento de efluentes', 'Ozonização catalítica', 'Adsorção'] },
   {
