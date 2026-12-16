@@ -12,7 +12,8 @@ role:
   - "Testei 21 ideias para melhorar os modelos e mostro todas, também as que não resultaram."
   - "Treinei a PLS da viscosidade na escala de Walther (ASTM D341), o que reduziu o erro de teste para metade."
   - "Juntei quatro propriedades novas (BP50, cetano, densidade e ponto de congelação), um aviso de amostras fora do modelo (T² e Q) e testes automáticos ao código."
-updated: 2026-12-15
+  - "Dei a cada previsão um intervalo de 95 % e usei-o para dizer se o gasóleo cumpre a norma europeia EN 590."
+updated: 2026-12-16
 links:
   - label: Conjunto de dados (Eigenvector Research)
     href: https://eigenvector.com/resources/data-sets/near-infrared-spectra-of-diesel-fuels/
@@ -398,6 +399,61 @@ No cetano e no ponto de congelação, o VIP fica plano nos últimos pontos (1536
 
 </Expert>
 
+### Uma margem em cada previsão
+
+Um laboratório não confia num resultado sem saber quanto ele pode errar. Por isso cada previsão vem agora com um intervalo de 95 %: por exemplo, uma densidade de 0,8350 ± 0,0026 g/mL. A margem vem só do treino: na validação cruzada, cada amostra de treino é prevista por um modelo que não a viu, e a margem é o erro que só 5 % dessas amostras ultrapassam (o método chama-se *conformal prediction*). Depois confirmei-a no teste: o intervalo apanhou o valor real em 93 a 99 % das amostras, o prometido.
+
+| Propriedade | Modelo | Margem média (±) | Valores de teste dentro do intervalo | Dentro, nas amostras fora do modelo (T²/Q) |
+|---|---|---|---|---|
+| Viscosidade | PLS, escala de Walther | 0,19 cSt | 97 % | 83 % |
+| Aromáticos | PLS | 1,39 % massa | 97 % | 83 % |
+| BP50 | PLS | 9,0 °C | 93 % | 75 % |
+| Número de cetano | PLS | 5,0 | 97 % | 80 % |
+| Densidade | PLS | 0,0026 g/mL | 99 % | 88 % |
+| Ponto de congelação | rede neuronal (MLP) | 9,3 °C | 97 % | 100 % |
+
+<Expert>
+
+As margens são cerca de 2 a 3 vezes o erro típico (RMSE), um pouco largas, porque os erros da validação cruzada vêm de modelos treinados com 80 % das amostras de treino. Na viscosidade, a margem é calculada na escala de Walther, onde o erro é igual em toda a gama; em cSt, o intervalo fica mais largo nas viscosidades altas. Nas amostras que o T²/Q marca como fora do modelo, o intervalo falha mais vezes: mais uma razão para não confiar nessas previsões. Com 96 a 99 amostras de teste por propriedade, a cobertura medida tem uma incerteza de cerca de ±2 a 3 pontos.
+
+</Expert>
+
+### Cumpre a norma europeia?
+
+Com o intervalo, o NIR pode dizer se um gasóleo cumpre a norma europeia EN 590. Três das seis propriedades têm limite na norma: densidade a 15 °C de 820 a 845 kg/m³, número de cetano de pelo menos 51 e viscosidade a 40 °C de 2,0 a 4,5 mm²/s. Se o intervalo inteiro está dentro dos limites, cumpre; se está todo fora, não cumpre; se cruza um limite, fica incerto e é preciso o ensaio de laboratório.
+
+| Propriedade | Limite EN 590 | Laboratório: cumpre / não cumpre | NIR: cumpre / não cumpre / incerto | Erros do NIR |
+|---|---|---|---|---|
+| Densidade | 820 a 845 kg/m³ | 27 / 72 | 17 / 59 / 23 | 0 |
+| Número de cetano | ≥ 51 | 25 / 71 | 4 / 12 / 80 | 0 |
+| Viscosidade | 2,0 a 4,5 mm²/s | 84 / 15 | 79 / 14 / 6 | 0 |
+
+Sempre que o NIR decidiu, acertou. Na densidade e na viscosidade decide sozinho em 77 % e 94 % das amostras. No cetano só decide em 17 %: a margem de ±5 é larga para a distância típica ao limite de 51, por isso aí o NIR não substitui o ensaio no motor. Estes gasóleos são dos EUA, não foram feitos para a norma europeia (daí tantos "não cumpre", com densidade alta e cetano baixo): a verificação mostra como o método se usaria, não diz nada sobre o mercado europeu.
+
+<SvgFigure
+  name="gasoleo-nir/en590-density"
+  legend={[['dot-ink', 'NIR: cumpre'], ['dot-red', 'NIR: não cumpre'], ['ring-grey', 'NIR: incerto'], ['ln-red-d', 'limites EN 590'], ['ln-d', 'linha 1:1']]}
+  caption="Densidade: previsto contra medido nas 99 amostras de teste, com o intervalo de 95 % de cada previsão. Fonte: Resultados_Projeto5.xlsx do projeto (ronda 14)."
+/>
+
+<Expert>
+
+<SvgFigure
+  name="gasoleo-nir/en590-cn"
+  legend={[['dot-ink', 'NIR: cumpre'], ['dot-red', 'NIR: não cumpre'], ['ring-grey', 'NIR: incerto'], ['ln-red-d', 'limite EN 590'], ['ln-d', 'linha 1:1']]}
+  caption="Número de cetano: previsto contra medido nas 96 amostras de teste, com o intervalo de 95 % de cada previsão. Fonte: Resultados_Projeto5.xlsx do projeto (ronda 14)."
+/>
+
+<SvgFigure
+  name="gasoleo-nir/en590-visc"
+  legend={[['dot-ink', 'NIR: cumpre'], ['dot-red', 'NIR: não cumpre'], ['ring-grey', 'NIR: incerto'], ['ln-red-d', 'limites EN 590'], ['ln-d', 'linha 1:1']]}
+  caption="Viscosidade: previsto contra medido nas 99 amostras de teste, com o intervalo de 95 % de cada previsão. Fonte: Resultados_Projeto5.xlsx do projeto (ronda 14)."
+/>
+
+As outras três propriedades não têm limite na EN 590: a norma limita os aromáticos policíclicos (não o total), a destilação pela percentagem recuperada a 250 e 350 °C (não o BP50) e o ponto de entupimento do filtro a frio (não o ponto de congelação). Limites confirmados na [Wikipedia](https://en.wikipedia.org/wiki/EN_590) e numa [ficha técnica baseada na EN 590:2022](https://www.petrom.ro/downloads/2025/10/ba37dee5-243c-0718-bcf0-7de5abdc098e/sf-43-standard-diesel-2022.pdf), não no texto da norma.
+
+</Expert>
+
 ## O que testei para melhorar
 
 Depois da entrega, testei 21 ideias, sempre com o mesmo conjunto de teste. Ficaram quatro:
@@ -528,6 +584,7 @@ Os dados deste conjunto já estão todos usados: o ficheiro só tem estas seis p
 - A PLS é o melhor modelo em cinco das seis; no ponto de congelação ganha a rede neuronal.
 - A maior melhoria veio da física, não de um modelo mais complexo: a escala de Walther reduziu para metade o erro da viscosidade.
 - O aviso de amostras fora do modelo (T² e Q) é útil: nessas amostras, as previsões erram mais.
+- Cada previsão traz um intervalo de 95 % que se confirmou no teste. Com ele, o NIR decide sozinho a conformidade com a EN 590 na densidade e na viscosidade, sem nenhum erro; no cetano, quase sempre fica incerto.
 
 <Expert>
 

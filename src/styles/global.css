@@ -2286,3 +2286,5 @@ pre {
 .svg-figure .ch .ring-ink-s{fill:none;stroke:var(--ink);stroke-width:1;opacity:.4}
 .svg-figure .ch .bar-ink{fill:var(--ink)}.svg-figure .ch .bar-red{fill:var(--signal-ink)}.svg-figure .ch .bar-grey{fill:var(--line)}
 .svg-figure .ch circle[class^="c-"]:hover,.svg-figure .ch rect:hover{opacity:.7}
+.svg-figure .ch .eb-ink,.svg-figure .ch .eb-red,.svg-figure .ch .eb-grey{stroke:var(--ink);stroke-width:1;opacity:.35}
+.svg-figure .ch .eb-red{stroke:var(--signal-ink);opacity:.5}.svg-figure .ch .eb-grey{stroke:var(--line);opacity:.9}
