@@ -85,7 +85,7 @@ const ogImage = new URL(site.ogImage.path, Astro.site).href;
       <slot />
     </div>
     <BackToTop />
-    <Footer feup={theme === 'bp'} />
+    <Footer feup={theme !== undefined} />
     <script>
       import '../scripts/main';
     </script>

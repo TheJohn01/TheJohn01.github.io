@@ -105,14 +105,31 @@ export const education: readonly EducationItem[] = [
 ];
 
 export const skills: readonly SkillGroup[] = [
-  { emoji: '🖥️', label: 'Simulação', items: ['Aspen Plus'] },
-  { emoji: '💻', label: 'Programação e dados', items: ['Python', 'MATLAB', 'Scilab'] },
+  { emoji: '🖥️', label: 'Simulação', items: ['Aspen Plus', 'Aspen Energy Analyzer'] },
+  {
+    emoji: '💻',
+    label: 'Programação e dados',
+    items: ['Python (pandas, scikit-learn, PyBaMM, CoolProp, Streamlit)', 'Quimiometria (PLS)', 'MATLAB', 'Scilab', 'SQL'],
+  },
   {
     emoji: '🧪',
     label: 'Laboratório',
-    items: ['Espetroscopia UV-Vis', 'Titulação iodométrica', 'Controlo de qualidade', 'Preparação de soluções'],
+    items: ['Espetroscopia UV-Vis', 'Titulações', 'Medição de pH', 'Controlo de qualidade', 'Preparação de soluções'],
   },
-  { emoji: '🏭', label: 'Processos', items: ['Tratamento de efluentes', 'Ozonização catalítica', 'Adsorção'] },
+  {
+    emoji: '🏭',
+    label: 'Processos',
+    items: [
+      'Análise pinch',
+      'Bombas de calor',
+      'Otimização',
+      'Análise técnico-económica',
+      'Avaliação do ciclo de vida',
+      'Tratamento de efluentes',
+      'Ozonização catalítica',
+      'Adsorção',
+    ],
+  },
   {
     emoji: '🧰',
     label: 'Software',
@@ -122,5 +139,5 @@ export const skills: readonly SkillGroup[] = [
 
 export const languages: readonly Language[] = [
   { name: 'Português', level: 5, short: 'nativo', spoken: 'Nativo' },
-  { name: 'Inglês', level: 4, short: 'C1', spoken: 'C1' },
+  { name: 'Inglês', level: 4, short: 'C1 · Cambridge', spoken: 'C1, certificado Cambridge C1 Advanced' },
 ];
