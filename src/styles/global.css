@@ -1064,26 +1064,12 @@ pre {
   gap: 24px;
   margin-top: 24px;
 }
-/* Grelha de colunas iguais, para as caixas da arte ficarem alinhadas e nenhum cartão sozinho esticar a toda a largura:
-   1 coluna no telemóvel, 2x2 a meio, 4 lado a lado quando cabem (cada cartão com pelo menos ~280 px).
-   shortcut: pensado para 4 cartões; com 3 ou 5, rever as colunas. */
-.project-list {
-  container-type: inline-size;
-}
+/* Grelha de colunas iguais (cada cartão com pelo menos ~280 px), para as caixas da arte ficarem alinhadas
+   e nenhum cartão sozinho esticar a toda a largura. */
 .card-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 24px;
-}
-@container (max-width: 600px) {
-  .card-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@container (min-width: 1200px) {
-  .card-row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 .cardc {
   min-width: 0;
