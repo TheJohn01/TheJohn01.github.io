@@ -6,8 +6,9 @@ tags: [Python, scikit-learn, Quimiometria, Projeto de grupo]
 status: Publicado
 art: nir
 artLabel: Arte ASCII de um espetro de infravermelho próximo, uma linha quase plana com duas bandas de absorção e uma subida forte no fim
-summary: "Modelos que preveem seis propriedades do gasóleo a partir de um espetro de infravermelho próximo (NIR), em vez de seis ensaios de laboratório. Começou como trabalho de grupo; na minha extensão, a escala de Walther reduziu o erro da viscosidade de 0,131 para 0,065 cSt, e juntei mais quatro propriedades, como a densidade (R² de 0,997)."
+summary: "Modelos que preveem seis propriedades do gasóleo a partir de um espetro de infravermelho próximo (NIR), em vez de seis ensaios de laboratório. Começou como trabalho de grupo, em que revi o código; na minha extensão, a escala de Walther reduziu o erro da viscosidade de 0,131 para 0,065 cSt, e juntei mais quatro propriedades, como a densidade (R² de 0,997)."
 role:
+  - "No trabalho de grupo, revi o código usado no projeto."
   - "Continuei sozinho o trabalho de grupo depois da entrega, sempre com o mesmo conjunto de teste, para os números serem comparáveis do início ao fim."
   - "Testei 21 ideias para melhorar os modelos e mostro todas, também as que não resultaram."
   - "Treinei a PLS da viscosidade na escala de Walther (ASTM D341), o que reduziu o erro de teste para metade."
@@ -26,7 +27,7 @@ import SvgFigure from '../../components/charts/SvgFigure.astro';
 
 ## De onde vem este trabalho
 
-O projeto começou na unidade curricular de Automação Industrial e Processamento de Dados Multivariados (AIPDM), da Faculdade de Engenharia da Universidade do Porto, como trabalho de grupo com três colegas. A versão do grupo segue o roteiro do enunciado: uma PCA exploratória, um modelo PLS para a viscosidade e outro para os aromáticos, e o preenchimento dos valores em falta.
+O projeto começou na unidade curricular de Automação Industrial e Processamento de Dados Multivariados (AIPDM), da Faculdade de Engenharia da Universidade do Porto, como trabalho de grupo com três colegas. A versão do grupo segue o roteiro do enunciado: uma PCA exploratória, um modelo PLS para a viscosidade e outro para os aromáticos, e o preenchimento dos valores em falta. Nessa fase, revi o código usado no projeto.
 
 Depois da entrega, continuei-o sozinho. As melhorias e as quatro propriedades novas desta página são a minha extensão.
 
