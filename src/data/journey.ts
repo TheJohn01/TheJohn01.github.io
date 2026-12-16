@@ -72,7 +72,7 @@ export const experience: readonly ExperienceItem[] = [
     place: 'Oliveira de Azeméis',
     website: 'https://www.simoldes.com',
     logo: 'simoldes',
-    text: 'Implementei o método da norma PV 3925 (Volkswagen) para medir a emissão de formaldeído de plásticos do interior automóvel, por espetroscopia UV-Vis após a reação de Hantzsch. Padronizei a solução-mãe por titulação iodométrica, tracei a reta de calibração e fiz ensaios de humidade e de emissão em termoplásticos com diferentes cargas e aditivos. Revi também a ficha de instrução do ensaio.',
+    text: 'Implementei o método da norma PV 3925 (Volkswagen) para medir a emissão de formaldeído de plásticos do interior automóvel, por espetroscopia UV-Vis após a reação de Hantzsch. Padronizei a solução-mãe por titulação iodométrica, tracei a reta de calibração e fiz os ensaios de humidade e de emissão. Revi também a ficha de instrução do ensaio.',
   },
   {
     period: 'Agosto — setembro de 2023',
