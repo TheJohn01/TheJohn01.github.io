@@ -15,7 +15,7 @@ export const hero = {
   chip: 'Engenharia Química · Ponte de Lima e Porto',
   title: 'Modelo processos e depois confronto-os com a realidade.',
   intro:
-    'Estudante de Mestrado em Engenharia Química na FEUP. Simulo instalações em Aspen Plus, construo modelos em Python e procuro a energia que um processo deixa por aproveitar. Disponível a partir de meados de 2027, na região Norte.',
+    'Estudante de Mestrado em Engenharia Química na FEUP. Simulo instalações em Aspen Plus, construo modelos em Python e procuro a energia que um processo deixa por aproveitar. Já trabalhei em equipas de quatro a oito pessoas, num projeto de instalação e num artigo científico. Disponível a partir de meados de 2027, na região Norte.',
   artLabel:
     'Arte ASCII de cinco gotas com aspeto de vidro, de tamanhos bem diferentes: uma grande e quatro mais pequenas',
 } as const;
@@ -26,7 +26,7 @@ export const quickFacts: readonly Fact[] = [
   { term: 'Disponibilidade', value: 'A partir de meados de 2027' },
   { term: 'Mobilidade', value: 'Região Norte (Porto)' },
   { term: 'Carta de condução', value: 'Sim' },
-  { term: 'Idiomas', value: 'Português (nativo), inglês (C1)' },
+  { term: 'Idiomas', value: 'Português (nativo), inglês (C1, Cambridge C1 Advanced)' },
 ];
 
 export const industryHighlight = {
@@ -38,9 +38,9 @@ export const industryHighlight = {
     'Na área de Produção de Anilina e Derivados da Bondalti, em Estarreja, desenvolvi uma plataforma digital que avalia os conhecimentos dos operadores da instalação de mononitrobenzeno (MNB).',
   columns: [
     {
-      label: 'O problema',
-      heading: 'Não havia avaliação estruturada',
-      text: 'A instalação não tinha uma forma estruturada de avaliar os conhecimentos dos seus operadores.',
+      label: 'O objetivo',
+      heading: 'Avaliações rápidas e repetíveis',
+      text: 'Dar à área uma forma digital e estruturada de avaliar os conhecimentos dos operadores da instalação de MNB.',
     },
     {
       label: 'A solução',

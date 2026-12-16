@@ -1,13 +1,17 @@
 ---
 title: Instalação de biometano a partir de estrume, com 83 % mais metano ao converter o CO₂
-theme: bp
-order: 4
+theme: tp
+order: 2
 tags: [Aspen Plus V15, Análise pinch, Projeto de grupo]
 status: Em curso
 art: reactor
 artLabel: Arte ASCII de um reator horizontal sobre apoios, com fundos abaulados, bocais flangeados e bainhas de termopares, em corte para mostrar o leito de partículas de catalisador
 summary: "Projeto de grupo do Mestrado: em Aspen Plus V15, projetámos uma instalação em Sines que transforma estrume de gado em cerca de 1119 Nm³/h de biometano para a rede de gás. Em vez de libertar o CO₂ do biogás, convertemo-lo em metano em reatores de Sabatier, o que dá 83 % mais metano. A otimização cortou 39 % da eletricidade dos compressores por Nm³ de metano, e a integração energética corta 92 % do aquecimento externo."
-updated: 2026-12-12
+role:
+  - "Fui o responsável pela simulação em Aspen Plus V15 da instalação completa, do estrume ao biometano: digestão, limpeza do biogás, compressão, membranas e metanação."
+  - "Otimizei o ciclo de membranas e reatores pelo método SQP, com seis variáveis de operação, e cortei 39 % da eletricidade dos compressores por Nm³ de metano."
+  - "Fiz convergir o ciclo de reciclagem com um bloco Wegstein dentro da otimização, para cada passo do otimizador partir de um ciclo convergido."
+updated: 2026-12-16
 ---
 
 import BarChart from '../../components/charts/BarChart.astro';

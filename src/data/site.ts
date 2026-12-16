@@ -29,6 +29,7 @@ export const person = {
     label: 'linkedin.com/in/joao-tomas-caldas',
   },
   github: { href: 'https://github.com/TheJohn01', label: 'github.com/TheJohn01' },
+  orcid: { href: 'https://orcid.org/0009-0001-2600-1322', label: 'ORCID 0009-0001-2600-1322' },
   cv: {
     href: '/cv/Joao_Tomas_Lima_Caldas_CV.pdf',
     filename: 'Joao_Tomas_Lima_Caldas_CV.pdf',

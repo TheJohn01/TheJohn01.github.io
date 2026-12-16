@@ -35,7 +35,7 @@ const projects = defineCollection({
     /** Data da última alteração ao conteúdo, mostrada como "Atualizado em". */
     updated: z.coerce.date(),
     links: z.array(link).default([]),
-    /** Só no projeto em destaque: os principais resultados, mostrados em grande. O resto vai no texto da página. */
+    /** Os principais resultados, mostrados em grande na página do projeto. O primeiro projeto (por order) que o tiver fica em destaque na página inicial. */
     caseStudy: z
       .object({
         findings: z.array(z.object({ value: z.string(), text: z.string() })).min(1),

@@ -10,6 +10,7 @@ Feito com [Astro](https://astro.build) e TypeScript. Os textos estão em ficheir
 ```
 .
 ├── .github/workflows/deploy.yml   # constrói e publica no GitHub Pages
+├── drafts/                        # páginas guardadas fora do site (ex.: co2-metanol.mdx completo)
 ├── public/                        # copiado tal como está (CV, og-image.png, favicon.svg)
 ├── scripts/                       # geram a arte ASCII (Python): ascii-scene.py, ascii-accents.py
 ├── src/
