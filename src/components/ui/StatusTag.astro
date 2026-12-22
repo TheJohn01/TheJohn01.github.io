@@ -1,5 +1,5 @@
 ---
-// Estado de um projeto: "Publicado" (azul) ou "Em curso" (verde).
+// Estado de um projeto: "Publicado" e "Concluído" (azul) ou "Em curso" (verde).
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -9,4 +9,4 @@ interface Props {
 const { status } = Astro.props;
 ---
 
-<span class:list={['tag', status === 'Publicado' ? 'is-published' : 'is-ongoing']}>{status}</span>
+<span class:list={['tag', status === 'Em curso' ? 'is-ongoing' : 'is-published']}>{status}</span>
