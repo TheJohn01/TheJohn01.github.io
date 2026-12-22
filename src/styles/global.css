@@ -164,6 +164,10 @@
     radial-gradient(45% 50% at 80% 42%, var(--aqua) 0 14%, transparent 70%),
     radial-gradient(55% 50% at 45% 102%, var(--sky-200), transparent 72%);
 }
+/* Sobre o vidro no campo de calor, só ink: o castanho e o vermelho não chegam a 4,5:1 no modo claro. */
+.dp.bp:not(.dusk) .page-head-copy :is(.page-updated, .citation, .more) {
+  color: var(--ink);
+}
 /* Bolhas a subir em vez de gotas a condensar. */
 .dp.bp .drop {
   animation-name: bubble-rise;
