@@ -25,7 +25,7 @@ const highlight = pub?.highlight;
           <i>{pub.title}.</i> {pub.journal}, {pub.issue}.
         </p>
         <div class="actions">
-          {page && <a href={page} class="btn sm btn-primary">Ler mais</a>}
+          {page && <a href={page} class="btn sm btn-primary">Ler mais<span class="sr-only"> sobre {`“${highlight.heading}”`}</span></a>}
           <a href={pub.doi} class="btn sm btn-secondary">Ler o artigo</a>
         </div>
       </div>

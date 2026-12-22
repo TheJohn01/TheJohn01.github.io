@@ -13,6 +13,8 @@ export interface AsciiController {
   repaint(): void;
   /** Repete a animação nas peças visíveis no ecrã. */
   replayVisible(): void;
+  /** Acaba já todas as animações, também nas peças ainda por ver (ex.: antes de imprimir). */
+  finish(): void;
 }
 
 export function initAscii(getTheme: () => Theme): AsciiController {
@@ -187,6 +189,14 @@ export function initAscii(getTheme: () => Theme): AsciiController {
     repaint,
     replayVisible() {
       for (const el of visible) start(el);
+    },
+    finish() {
+      startedAt.clear();
+      for (const el of day.keys()) {
+        seen.add(el);
+        progress.set(el, 1);
+        paint(el);
+      }
     },
   };
 }

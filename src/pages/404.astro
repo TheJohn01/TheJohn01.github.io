@@ -1,0 +1,16 @@
+---
+// Página de erro (o GitHub Pages mostra-a em qualquer endereço que não exista).
+import Base from '../layouts/Base.astro';
+import { person } from '../data/site';
+---
+
+<Base title={`Página não encontrada · ${person.shortName}`} description="Esta página não existe.">
+  <main id="conteudo" class="page">
+    <h1 class="page-title">Esta página não existe</h1>
+    <p class="lede">O endereço pode estar errado ou a página pode ter mudado de sítio.</p>
+    <div class="actions page-next">
+      <a href="/" class="btn btn-primary">Ir para a página inicial</a>
+      <a href="/#work" class="btn btn-secondary">Ver projetos</a>
+    </div>
+  </main>
+</Base>

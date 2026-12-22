@@ -25,7 +25,7 @@ const { Content } = await render(publication);
 ---
 
 <Base title={`${highlight?.heading ?? data.cardTitle} · ${person.shortName}`} description={data.summary} theme="bp">
-  <main class="page">
+  <main id="conteudo" class="page">
     <a href={highlight ? '/#research' : '/#experience'} class="back">← Voltar</a>
     <header class="page-head sky">
       <div aria-hidden="true" class="drop drop-1 lens"></div>

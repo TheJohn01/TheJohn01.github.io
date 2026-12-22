@@ -39,7 +39,7 @@ function levelBar(level: number, short: string): string {
                 <div class="tl-head">
                   <div class="tl-title">
                     <Label text={item.period} />
-                    <h3 class="h3">{item.role}</h3>
+                    <h4 class="h3">{item.role}</h4>
                     <div class="muted">
                       {item.website ? <a href={item.website}>{item.organization}</a> : item.organization},{' '}
                       <a href={mapUrl(item)} aria-label={`${item.place}, no Google Maps`}>{item.place}</a>
@@ -77,7 +77,7 @@ function levelBar(level: number, short: string): string {
             <h4>{data.cardTitle}</h4>
             <div class="muted">{data.role}</div>
             <p>{data.summary}</p>
-            {hasBody(body) && <a href={`/publicacoes/${id}/`} class="more">Ler mais →</a>}
+            {hasBody(body) && <a href={`/publicacoes/${id}/`} class="more">Ler mais<span class="sr-only"> sobre {`o ${data.cardTitle}`}</span> →</a>}
             <a href={data.doi} class="more">Ler o artigo →</a>
           </div>
         ))

@@ -48,7 +48,7 @@ export interface Language {
 // Do mais recente para o mais antigo.
 export const experience: readonly ExperienceItem[] = [
   {
-    period: 'Julho — agosto de 2026',
+    period: 'Julho – agosto de 2026',
     role: 'Estágio de verão',
     organization: 'Bondalti Chemicals',
     place: 'Estarreja',
@@ -75,7 +75,7 @@ export const experience: readonly ExperienceItem[] = [
     text: 'Implementei o método da norma PV 3925 (Volkswagen) para medir a emissão de formaldeído de plásticos do interior automóvel, por espetroscopia UV-Vis após a reação de Hantzsch. Padronizei a solução-mãe por titulação iodométrica, tracei a reta de calibração e fiz os ensaios de humidade e de emissão. Revi também a ficha de instrução do ensaio.',
   },
   {
-    period: 'Agosto — setembro de 2023',
+    period: 'Agosto – setembro de 2023',
     role: 'Estágio de verão',
     organization: 'INL — International Iberian Nanotechnology Laboratory',
     place: 'Braga',
@@ -87,15 +87,15 @@ export const experience: readonly ExperienceItem[] = [
 
 export const education: readonly EducationItem[] = [
   {
-    period: 'Set. 2025 — presente',
+    period: 'Set. 2025 – presente',
     title: 'Mestrado em Engenharia Química',
     organization: 'FEUP, Universidade do Porto',
     place: 'Porto',
     website: 'https://www.fe.up.pt',
-    text: 'Em curso. Disponível para trabalhar a partir de meados de 2027.',
+    text: 'Dissertação (fev. – jun. 2027): filmes catalíticos para a metanação do CO₂ num reator NETmix, no CoLAB NET4CO2 e LSRE-LCM. Disponível para trabalhar a partir de meados de 2027.',
   },
   {
-    period: 'Set. 2021 — jul. 2026',
+    period: 'Set. 2021 – jul. 2026',
     title: 'Licenciatura em Engenharia Química',
     organization: 'FEUP, Universidade do Porto',
     place: 'Porto',

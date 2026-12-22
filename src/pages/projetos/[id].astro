@@ -9,7 +9,7 @@ import Label from '../../components/ui/Label.astro';
 import StatusTag from '../../components/ui/StatusTag.astro';
 import Base from '../../layouts/Base.astro';
 import { person } from '../../data/site';
-import { hasBody } from '../../lib/text';
+import { firstSentence, hasBody } from '../../lib/text';
 
 export const getStaticPaths = (async () => {
   const projects = await getCollection('projects', (entry) => hasBody(entry.body));
@@ -28,8 +28,8 @@ const instrument = data.theme === 'tp';
 const updated = data.updated.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<Base title={`${data.title} · ${person.shortName}`} description={data.summary} theme={data.theme}>
-  <main class="page">
+<Base title={`${data.title} · ${person.shortName}`} description={firstSentence(data.summary)} theme={data.theme}>
+  <main id="conteudo" class="page">
     <a href="/#work" class="back">← Voltar aos projetos</a>
     <header class:list={['page-head', !instrument && 'sky']}>
       {

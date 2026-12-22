@@ -46,5 +46,5 @@ export const nav: readonly Link[] = [
 
 export const contact = {
   heading: 'Vamos conversar.',
-  text: 'Perguntas sobre um projeto, uma dissertação ou um estágio são sempre bem-vindas.',
+  text: 'Procuro o primeiro emprego em engenharia química, a partir de meados de 2027. Se tiver uma vaga ou uma pergunta sobre um projeto, fale comigo.',
 } as const;

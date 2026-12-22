@@ -133,6 +133,9 @@
   --shadow-dew: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(140, 45, 25, 0.14);
   --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.1), 0 20px 48px rgba(140, 45, 25, 0.22);
   --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -8px 14px rgba(0, 0, 0, 0.16);
+  /* Pedidos pelos gráficos e mostradores, que nasceram no Triple Point: faixas de contexto e discos. */
+  --grille: var(--sky-200);
+  --faceplate: var(--hairline);
   /* Vermelho e preto: separação validada (dataviz) nos dois modos; o castanho de ink-muted fica em terceiro. */
   --chart-1: var(--azure);
   --chart-2: var(--ink);
@@ -338,7 +341,13 @@
 
 /* ---------- 2. Base ---------- */
 html {
-  scroll-behavior: smooth;
+  /* Altura do cabeçalho fixo mais uma folga, para as âncoras não esconderem o título da secção. */
+  scroll-padding-top: 100px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 body {
   margin: 0;
@@ -356,12 +365,27 @@ body {
 :where(a:hover) {
   color: var(--focus);
 }
-a:focus-visible {
+:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 pre {
   margin: 0;
+}
+/* Primeira paragem do teclado: só se vê com o foco. */
+.skip {
+  position: fixed;
+  left: 16px;
+  top: -80px;
+  z-index: 40;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+.skip:focus {
+  top: 16px;
 }
 .sr-only {
   position: absolute;
@@ -418,6 +442,10 @@ pre {
 .muted a {
   color: inherit;
   text-decoration: none;
+  /* Alvo de toque com pelo menos 24 px, sem afastar as linhas. */
+  display: inline-block;
+  padding: 4px 0;
+  margin: -4px 0;
 }
 .muted a:hover,
 .muted a:focus-visible {
@@ -668,8 +696,31 @@ pre {
 .dp.dusk .when-dusk {
   display: inline-flex;
 }
-.contact-btn .sm-label {
+.contact-btn .sm-label,
+.menu-btn {
   display: none;
+}
+.menu {
+  position: fixed;
+  inset: 68px 16px auto auto;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+.menu a {
+  display: block;
+  padding: 12px 24px 12px 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+/* Browsers sem popover: a lista ficaria sempre aberta. */
+@supports not selector(:popover-open) {
+  .menu {
+    display: none;
+  }
 }
 .progress {
   display: none;
@@ -701,6 +752,7 @@ pre {
   flex-wrap: wrap;
   gap: 32px;
   align-items: stretch;
+  padding: 32px;
 }
 /* Campo de céu: três poças suaves por baixo de um grão fino, a derivar devagar (24 s, ida e volta).
    É o único gradiente do sistema. Modo claro: deep em cima à esquerda, azure ao meio, aqua em baixo à direita. */
@@ -902,8 +954,9 @@ pre {
   overflow: auto hidden;
 }
 
-/* Em resumo */
+/* Em resumo: logo a seguir à apresentação, para começar a ver-se no primeiro ecrã. */
 .facts {
+  margin-top: 24px;
   padding: 24px;
   border-radius: 24px;
   background: var(--surface);
@@ -1359,6 +1412,28 @@ pre {
 .foot-links a:hover {
   color: var(--on-deep);
 }
+.motion-btn {
+  display: block;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.motion-btn[hidden] {
+  display: none;
+}
+.site-foot :focus-visible {
+  outline-color: var(--on-deep);
+}
+.motion-paused :is(.sky, .glass)::before,
+.motion-paused .glass::after,
+.motion-paused :is(.drop, .sun) {
+  animation-play-state: paused;
+}
 .foot2 {
   max-width: var(--page-max);
   margin: 0 auto;
@@ -1772,6 +1847,8 @@ pre {
   margin: 48px auto 0;
 }
 .back {
+  display: inline-block;
+  padding: 4px 0;
   font-weight: 600;
 }
 .page-head {
@@ -1882,6 +1959,21 @@ pre {
   border-collapse: collapse;
   font-size: 14px;
 }
+/* As tabelas só para leitores de ecrã não se deslocam: senão eram paragens invisíveis do teclado. */
+.prose .sr-only table {
+  overflow: visible;
+}
+/* Sombra na margem enquanto houver mais para o lado: a tampa (local) anda com o conteúdo e tapa-a no fim. */
+.prose table,
+.svg-scroll {
+  --cover: var(--ground);
+  background: linear-gradient(to left, var(--cover) 40%, transparent) right / 40px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--ink) 18%, transparent), transparent) right / 14px 100% no-repeat scroll;
+}
+.dp.tp .expert table,
+.dp.tp .svg-scroll {
+  --cover: var(--faceplate);
+}
 .prose th,
 .prose td {
   padding: 8px 12px;
@@ -1898,13 +1990,12 @@ pre {
 
 /* ---------- 5. Movimento ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  /* Só desliza: a partir de opacidade 0, o título contava como carregado muito mais tarde. */
   @keyframes enter {
     from {
-      opacity: 0;
       translate: 0 28px;
     }
     to {
-      opacity: 1;
       translate: 0 0;
     }
   }
@@ -2130,6 +2221,9 @@ pre {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+  .menu-btn {
+    display: inline-flex;
+  }
   .contact-btn {
     padding: 0 16px;
     font-size: 15px;
@@ -2210,6 +2304,111 @@ pre {
   .totop {
     right: 16px;
     bottom: 16px;
+  }
+  html {
+    scroll-padding-top: 84px;
+  }
+  .facts {
+    margin-top: 16px;
+  }
+  /* Gráficos já desenhados: quase no tamanho real, para a letra ficar com 10 px; deslocam-se para o lado. */
+  .svg-figure .ch[viewBox^='0 0 476'] {
+    min-width: 440px !important;
+  }
+  .svg-figure .ch[viewBox^='0 0 976'] {
+    min-width: 900px !important;
+  }
+}
+/* Ecrãs muito estreitos: o contacto fica só no menu. */
+@media (max-width: 380px) {
+  .brand-mark {
+    display: none;
+  }
+}
+@media (max-width: 345px) {
+  .contact-btn {
+    display: none;
+  }
+}
+
+/* ---------- 7. Impressão ---------- */
+@media print {
+  /* As animações ligadas ao scroll deixavam quase tudo transparente. */
+  .rv,
+  .enter,
+  .tl-line,
+  .type {
+    animation: none !important;
+  }
+  .site-head {
+    position: static;
+  }
+  .site-nav,
+  .totop,
+  .skip,
+  .actions,
+  .facts .btn,
+  .motion-btn,
+  .drop {
+    display: none !important;
+  }
+  .sky::before,
+  .sky::after {
+    display: none;
+  }
+  .hero,
+  .page-head,
+  .research,
+  .wine-art,
+  .site-foot {
+    background: none;
+    box-shadow: none;
+    color: var(--ink);
+  }
+  .site-foot * {
+    color: var(--ink) !important;
+  }
+  .hero,
+  .hero-panel,
+  .page-head,
+  .page-panel {
+    padding: 0;
+  }
+  .page-head {
+    border-radius: 0;
+  }
+  .display {
+    font-size: 40px;
+  }
+  .section {
+    margin-top: 32px;
+  }
+  /* Os mostradores ainda por ver no ecrã estavam a zero: no papel, cada ponteiro marca o seu valor. */
+  .dials-armed .dial:not(.is-set) .dial-needle {
+    transform: rotate(var(--a));
+  }
+  .prose table,
+  .svg-scroll {
+    background: none;
+  }
+  /* As cores dos gráficos são dados: o browser não as pode omitir. */
+  .chart,
+  .chart * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .chart,
+  .finding,
+  .column,
+  .tl-item,
+  .edu-item,
+  .skill-group {
+    break-inside: avoid;
+  }
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
   }
 }
 

@@ -28,6 +28,8 @@ const { feup = false } = Astro.props;
   </div>
   <div class="foot2">
     © {person.fullName}
+    {/* Só aparece onde há movimento contínuo (src/scripts/motion-toggle.ts). */}
+    <button type="button" id="motion-toggle" class="motion-btn" hidden>Pausar animações</button>
     {feup && <p class="feup-note">Site pessoal. Não é um site oficial da FEUP.</p>}
   </div>
 </footer>
