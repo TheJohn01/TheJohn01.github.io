@@ -30,7 +30,7 @@ const page = hasBody(body) ? `/projetos/${id}/` : undefined;
       {
         (page || data.links.length > 0) && (
           <div class="case-links">
-            {page && <a href={page} class="more">Ler mais →</a>}
+            {page && <a href={page} class="more">Ler mais<span class="sr-only"> sobre {`“${data.title}”`}</span> →</a>}
             {data.links.map((link) => <a href={link.href} class="more">{link.label} →</a>)}
           </div>
         )

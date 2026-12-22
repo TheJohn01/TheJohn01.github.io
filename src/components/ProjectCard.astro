@@ -23,6 +23,6 @@ const { data, id, body } = Astro.props.project;
   </div>
   <h3 class="h3">{data.title}</h3>
   <p>{data.summary}</p>
-  {hasBody(body) && <a href={`/projetos/${id}/`} class="more">Ler mais →</a>}
+  {hasBody(body) && <a href={`/projetos/${id}/`} class="more">Ler mais<span class="sr-only"> sobre {`“${data.title}”`}</span> →</a>}
   {data.links.map((link) => <a href={link.href} class="more">{link.label} →</a>)}
 </article>

@@ -6,6 +6,8 @@ import '@fontsource-variable/jetbrains-mono';
 import '@fontsource-variable/instrument-sans';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
+import figtree from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+import instrumentSans from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import BackToTop from '../components/BackToTop.astro';
 import Footer from '../components/Footer.astro';
@@ -30,6 +32,9 @@ const ogImage = new URL(site.ogImage.path, Astro.site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Cor da barra do browser: preenchida com --ground pelo script, porque muda com o tema. */}
+    <meta name="theme-color" content="" />
+    <link rel="preload" as="font" type="font/woff2" href={theme === 'tp' ? instrumentSans : figtree} crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={pageUrl} />
@@ -80,6 +85,7 @@ const ogImage = new URL(site.ogImage.path, Astro.site).href;
     </script>
   </head>
   <body>
+    <a href="#conteudo" class="skip">Saltar para o conteúdo</a>
     <div class="wrap">
       <Header />
       <slot />
