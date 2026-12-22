@@ -3,15 +3,15 @@ title: Instalação de biometano a partir de estrume, com 83 % mais metano ao co
 theme: tp
 order: 2
 tags: [Aspen Plus V15, Análise pinch, Projeto de grupo]
-status: Em curso
+status: Concluído
 art: reactor
 artLabel: Arte ASCII de um reator horizontal sobre apoios, com fundos abaulados, bocais flangeados e bainhas de termopares, em corte para mostrar o leito de partículas de catalisador
-summary: "Projeto de grupo do Mestrado: em Aspen Plus V15, projetámos uma instalação em Sines que transforma estrume de gado em cerca de 1119 Nm³/h de biometano para a rede de gás. Em vez de libertar o CO₂ do biogás, convertemo-lo em metano em reatores de Sabatier, o que dá 83 % mais metano. A otimização cortou 39 % da eletricidade dos compressores por Nm³ de metano, e a integração energética corta 92 % do aquecimento externo."
+summary: "Projeto de grupo do Mestrado: em Aspen Plus V15, projetámos uma instalação em Sines que transforma estrume de gado em cerca de 1119 Nm³/h de biometano para a rede de gás. Em vez de libertar o CO₂ do biogás, convertemo-lo em metano em reatores de Sabatier, o que dá 83 % mais metano. A otimização cortou 39 % da eletricidade dos compressores por Nm³ de metano, e a integração energética corta 92 % do aquecimento externo do processo. Na simulação funciona, mas ainda não é rentável: as matérias-primas custam por ano tanto como o biometano vendido."
 role:
   - "Fui o responsável pela simulação em Aspen Plus V15 da instalação completa, do estrume ao biometano: digestão, limpeza do biogás, compressão, membranas e metanação."
   - "Otimizei o ciclo de membranas e reatores pelo método SQP, com seis variáveis de operação, e cortei 39 % da eletricidade dos compressores por Nm³ de metano."
   - "Fiz convergir o ciclo de reciclagem com um bloco Wegstein dentro da otimização, para cada passo do otimizador partir de um ciclo convergido."
-updated: 2026-12-16
+updated: 2026-12-22
 ---
 
 import BarChart from '../../components/charts/BarChart.astro';
@@ -53,12 +53,12 @@ A instalação produz cerca de 1119 Nm³/h de biometano, perto de 6580 t por ano
 
 ## O que fizemos
 
-Somos oito estudantes, no Projeto de Engenharia do Mestrado em Engenharia Química da FEUP. Simulámos a instalação completa em Aspen Plus V15, do estrume ao biometano, otimizámos o ponto de operação e dimensionámos e orçamentámos o equipamento principal. A instalação fica na Zona Industrial e Logística de Sines, onde compra hidrogénio renovável ao polo de hidrogénio local.
+Somos oito estudantes, no Projeto de Engenharia do Mestrado em Engenharia Química da FEUP. Simulámos a instalação completa em Aspen Plus V15, do estrume ao biometano, otimizámos o ponto de operação, dimensionámos e orçamentámos o equipamento e avaliámos a rentabilidade, a localização e os riscos de segurança. A instalação fica na Zona Industrial e Logística de Sines, onde compra hidrogénio renovável ao polo de hidrogénio local.
 
 <Flow
   steps={[
     { title: 'Digestão anaeróbia', text: 'Quatro digestores em paralelo e um pós-digestor, a 38 °C.' },
-    { title: 'Limpeza do biogás', text: 'Três leitos retiram o H₂S: óxido de ferro, carvão ativado e óxido de zinco.' },
+    { title: 'Limpeza do biogás', text: 'Três pares de leitos retiram o H₂S: óxido de ferro, carvão ativado e óxido de zinco com cobre.' },
     { title: 'Compressão', text: 'Até 16,7 bar, em dois passos, retirando a água que condensa.' },
     { title: 'Membranas e metanação', text: 'As membranas separam o CO₂, que reage com hidrogénio em dois reatores de níquel e volta às membranas.' },
   ]}
@@ -69,19 +69,21 @@ Somos oito estudantes, no Projeto de Engenharia do Mestrado em Engenharia Quími
 
 <Expert>
 
-**Digestores.** Cinco tanques iguais, de aço-carbono com revestimento epóxi e isolamento, com 7198 m³ cada (26,5 m de diâmetro e 13,05 m de altura). Cada digestor primário recebe 5352,5 kg/h de alimentação com 12,2 % de sólidos totais (1,6 % de cinzas) e fica com ela 38 dias; o pós-digestor fica com a mistura 9,6 dias. Saem 1510 kg/h de biogás no total.
+**Digestores.** Cinco tanques de aço-carbono com revestimento epóxi e isolamento, com 23,5 m de diâmetro e cerca de 17 m de altura. Cada um tem um cilindro de cerca de 4900 m³ e, por cima, uma cúpula de membrana dupla que guarda 1380 m³ de biogás. Cada digestor primário recebe 5352,5 kg/h de alimentação com 12,2 % de sólidos totais (1,6 % de cinzas) e fica com ela 38 dias; o pós-digestor fica com a mistura 9,6 dias. Saem 1510 kg/h de biogás no total.
 
-**Limpeza.** Três leitos em série, com sorventes que se substituem quando esgotam:
+**Limpeza.** Três etapas em série, com sorventes que se substituem quando esgotam:
 
-| Leito | Sorvente | H₂S retido | Pressão | Recarga |
+| Leitos | Sorvente | H₂S retido | Pressão | Recarga |
 | --- | --- | --- | --- | --- |
-| SEP-001 | Óxido de ferro | 70 % | 1,03 bar | 6 em 6 meses |
+| SEP-001A/B | Óxido de ferro | 70 % | 1,03 bar | 6 em 6 meses |
 | SEP-002A/B | Carvão ativado impregnado | 95 % do resto | 1,03 bar | 6 em 6 meses |
-| SEP-101A/B | Óxido de zinco | 98 % do resto | 16,7 bar | 1 vez por ano |
+| SEP-101A/B | Óxido de zinco com cobre (Cu/ZnO) | 98 % do resto | 16,7 bar | 1 vez por ano |
 
-O último leito protege as membranas e o catalisador de níquel. Os dois últimos têm um leito de reserva, para trocar o sorvente sem parar a instalação.
+A última etapa protege as membranas e o catalisador de níquel: o gás chega ao primeiro reator com cerca de 15 ppb de H₂S. Cada etapa tem um leito de reserva, para trocar o sorvente sem parar a instalação.
 
-**Compressores.** Consomem 750,5 kW no ponto ótimo (modelo politrópico da GPSA), ou 0,68 kWh por Nm³ de metano. O de hidrogénio (K-03) é alternativo, porque um centrífugo precisaria de demasiados rotores para um gás tão leve; os outros são centrífugos.
+**Compressores.** Consomem 750,5 kW no ponto ótimo (modelo politrópico da GPSA), ou 0,68 kWh por Nm³ de metano. São os cinco alternativos, porque os caudais são pequenos demais para compressores centrífugos eficientes. Quatro precisam de dois andares, com arrefecimento entre eles.
+
+**Membranas.** Dois andares de fibra oca de poliimida, com 4071 e 9462 m². A área foi calculada à parte, com um modelo de fluxo cruzado, porque o Aspen Plus não tem um bloco de membranas.
 
 **Reatores de metanação.** Dois reatores multitubulares de leito fixo, R-301A e R-301B, cada um com 1500 tubos de 15 mm cheios de catalisador de níquel em alumina e um fluido térmico do lado da carcaça. A cinética é o modelo de Koschany et al. (2016), implementado em Aspen Plus. Para espalhar o calor da reação, o hidrogénio entra repartido pelos dois reatores (63,2 % antes do R-301A) e 33,8 % do retentado das membranas volta à entrada dos reatores.
 
@@ -93,7 +95,7 @@ O último leito protege as membranas e o catalisador de níquel. Os dois último
 | Temperatura máxima | 465 °C | 454 °C |
 | Velocidade espacial (GHSV) | 7484 h⁻¹ | 9322 h⁻¹ |
 
-**Modelo.** Os digestores usam o modelo NRTL, com os gases dissolvidos como componentes de Henry; as secções de gás a alta pressão, dos leitos de dessulfuração aos reatores, usam a equação de estado de Peng–Robinson. Os substratos não existem nas bases de dados do Aspen Plus, por isso são pseudo-componentes definidos pela sua composição elementar.
+**Modelo.** Os digestores usam o modelo NRTL, com os gases dissolvidos como componentes de Henry; as secções de gás a alta pressão, dos leitos de dessulfuração aos reatores, usam a equação de estado de Peng–Robinson. Os leitos e as membranas são blocos com frações de separação fixas. Os substratos não existem nas bases de dados do Aspen Plus, por isso são pseudo-componentes definidos pela sua composição elementar.
 
 </Expert>
 
@@ -155,20 +157,20 @@ Uma análise pinch em Aspen Energy Analyzer mostrou que um só permutador novo r
   series={['Caso base, só com utilidades', 'Rede de permutadores final']}
   bars={[
     { label: 'Aquecimento', value: 606.9, second: 46.7 },
-    { label: 'Arrefecimento', value: 1866.8, second: 1306.7 },
+    { label: 'Arrefecimento', value: 1866.1, second: 1305.9 },
   ]}
-  caption="Potência das utilidades no caso base e na rede final. Fonte: relatório do projeto, tabela 6."
+  caption="Potência das utilidades no caso base e na rede final, sem contar com o aquecimento dos digestores. Fonte: relatório do projeto, tabela 12."
 />
 
 <Expert>
 
-A análise usou ΔTmin = 10 °C. Entram sete correntes: seis quentes, com 1866,8 kW a arrefecer, e uma fria, a alimentação dos reatores (S036), com 606,9 kW a aquecer. O pinch fica a 303,3 °C do lado quente, à entrada do efluente dos reatores.
+A análise usou ΔTmin = 10 °C. Entram sete correntes: seis quentes, com 1866,1 kW a arrefecer, e uma fria, a alimentação dos reatores (S036), com 606,9 kW a aquecer. O pinch fica a 303,3 °C do lado quente, à entrada do efluente dos reatores.
 
 | | Caso base | Meta | Rede final |
 | --- | --- | --- | --- |
 | Utilidade quente | 606,9 kW | 46,8 kW | 46,7 kW |
-| Utilidade fria | 1866,8 kW | 1306,8 kW | 1306,7 kW |
-| Calor recuperado | 0 | 560,1 kW | 560,1 kW |
+| Utilidade fria | 1866,1 kW | 1305,9 kW | 1305,9 kW |
+| Calor recuperado | 0 | 560,1 kW | 560,2 kW |
 | Número de permutadores | – | 10 | 8 |
 | Área total | – | 469,9 m² | 947,7 m² |
 
@@ -180,62 +182,95 @@ As metas mudam pouco com ΔTmin: a utilidade quente mínima é 35,6 kW a 5 °C e
 
 ## Resultados: custo do equipamento
 
-O equipamento principal custa cerca de 10,4 M€ (preços de 2024). Os cinco digestores são 81 % deste valor.
+O equipamento custa cerca de 9,7 M€ (preços de 2024). Os cinco digestores são 69 % deste valor.
 
 <SplitBar
-  title="Custo de compra do equipamento principal"
+  title="Custo de compra do equipamento"
   unit="M€"
   parts={[
-    { label: 'Digestores', value: 8.40, tone: 1 },
-    { label: 'Compressores', value: 1.28, tone: 2 },
-    { label: 'Permutadores, forno, leitos, reatores e separadores', value: 0.73, tone: 'muted' },
+    { label: 'Digestores', value: 6.72, tone: 1 },
+    { label: 'Membranas', value: 1.53, tone: 2 },
+    { label: 'Compressores', value: 0.51, tone: 3 },
+    { label: 'Permutadores, forno, leitos, reatores, separadores e válvulas', value: 0.97, tone: 'muted' },
   ]}
-  caption="Custo de compra em 2024, em milhões de euros. Fonte: relatório do projeto, tabelas 7 a 14."
+  caption="Custo de compra em 2024, em milhões de euros. Fonte: relatório do projeto, tabelas 13 a 22."
 />
 
 <Expert>
 
 | Equipamento | Custo de compra (2024) |
 | --- | --- |
-| 5 digestores (R-001A–D, R-002) | 8 399 574 € |
-| 5 compressores | 1 275 182 € |
-| 6 arrefecedores e o forno | 292 709 € |
-| 5 leitos de dessulfuração | 233 080 € |
+| 5 digestores (R-001A–D, R-002) | 6 721 730 € |
+| 2 andares de membranas | 1 529 565 € |
+| 5 compressores | 509 025 € |
+| 7 permutadores e o forno | 427 696 € |
+| 6 leitos de dessulfuração | 292 365 € |
 | 2 reatores de metanação | 111 436 € |
-| 4 separadores flash | 95 113 € |
-| **Total** | **10 407 094 €** |
+| 4 separadores flash | 94 136 € |
+| Misturadores, divisores e válvulas | 44 270 € |
+| **Total** | **9 730 223 €** |
 
-Os custos vêm de correlações publicadas (Towler e Sinnott; Seider et al.), atualizadas para junho de 2024 com o índice CEPCI e convertidas a 0,93 €/USD. A incerteza destas correlações é de cerca de ±30 %, adequada a uma estimativa preliminar.
+Os custos vêm sobretudo de correlações publicadas (Towler e Sinnott; Seider et al.; Bozorg et al. para as membranas), atualizadas para junho de 2024 com o índice CEPCI. A incerteza destas correlações é de cerca de ±30 %, adequada a uma estimativa preliminar.
 
 Os reatores foram orçamentados como permutadores de carcaça e tubos, que é como são construídos: tubos de aço inoxidável 316, porque a parede chega a cerca de 490 °C num gás rico em hidrogénio, e carcaça de aço-carbono.
 
-O arrefecedor E-203 foi também projetado em detalhe em Aspen Exchanger Design & Rating: um TEMA BEM com 18 tubos e 1,2 m² de área efetiva, 9 % acima do necessário, sem problemas de vibração.
+O arrefecedor E-101 foi projetado em detalhe em Aspen Exchanger Design & Rating: um TEMA BEM com 122 tubos e 35,0 m² de área efetiva, 59 % acima do necessário. O custo dos outros permutadores foi escalado a partir deste, pela regra dos seis décimos.
+
+</Expert>
+
+## Resultados: é rentável?
+
+Ainda não. O investimento inicial seria de 47,7 M€, e as matérias-primas custam por ano tanto como o biometano rende, antes de pagar eletricidade, salários e manutenção. O hidrogénio renovável é 84 % desse custo.
+
+<BarChart
+  title="Vendas de biometano e custo das matérias-primas"
+  unit="M€/ano"
+  bars={[
+    { label: 'Vendas de biometano', value: 8.49, display: '8,49' },
+    { label: 'Matérias-primas', value: 8.55, display: '8,55', highlight: true },
+  ]}
+  caption="Valores anuais do caso base, com 8000 horas de operação. Fonte: relatório do projeto, tabelas 26 e 30."
+/>
+
+<Expert>
+
+| Matéria-prima | Quantidade por ano | Preço | Custo |
+| --- | --- | --- | --- |
+| Hidrogénio renovável | 1442 t | 5,00 €/kg | 7,21 M€ |
+| Silagem de milho | 29 786 t | 45 €/t | 1,34 M€ |
+| Chorume de bovino | 141 494 t | 0 €/t | 0 |
+
+O biometano é vendido a 1,29 €/kg. O preço do hidrogénio é o que mais pesa: entre 3,50 e 8,59 €/kg, o custo das matérias-primas vai de 6,1 a 14,7 M€ por ano (o caso mais caro também conta com silagem mais cara e com o transporte do chorume).
+
+O investimento soma 40,5 M€ de capital fixo, estimado a partir do custo do equipamento com percentagens da literatura, e 7,2 M€ de fundo de maneio.
 
 </Expert>
 
 ## Como foi validado
 
 - O balanço mássico global fecha a menos de 0,001 %.
-- Um balanço de carbono feito à mão dá 49,16 kmol/h de metano no produto, contra 49,15 na simulação, e o hidrogénio alimentado é exatamente 4 vezes o CO₂ convertido, como pede a reação.
+- Um balanço de carbono feito à mão dá 49,17 kmol/h de metano no produto, contra 49,15 na simulação, e o hidrogénio alimentado é exatamente 4 vezes o CO₂ convertido, como pede a reação.
 - A temperatura máxima nos reatores, 465 °C, fica abaixo dos 500 a 550 °C que aguentam os catalisadores comerciais de níquel em alumina, como o METH 134.
 - O biometano cumpre os limites da ERSE de metano, CO₂, H₂S, ponto de orvalho, índice de Wobbe e densidade relativa.
 - A rede de permutadores atinge as metas de energia do pinch a 0,1 %.
-- O E-203, projetado em detalhe, precisa de menos área (1,2 m²) do que a estimativa do Energy Analyzer (2,17 m²), porque calcula os coeficientes a partir da geometria real.
-- Os digestores usam a correlação de Towler e Sinnott, dentro da sua gama de volume; a de Seider et al., extrapolada, daria cerca de 30 % menos.
+- O E-101, projetado em detalhe, troca 123,8 kW, contra 124,1 kW na simulação (0,3 % de diferença).
+- Para o primeiro andar de membranas, o modelo de fluxo cruzado dá um permeado com 95,1 % de CO₂, contra 94,6 % na simulação.
+- Os digestores usam a correlação de Towler e Sinnott, dentro da sua gama de volume; a de Seider et al., extrapolada, daria tanques cerca de 31 % mais baratos.
 
 ## O que ainda não está bem
 
-- **O relatório não está terminado.** A base de projeto e o local da instalação já estão escritos; ainda faltam o fluxograma, a descrição do processo, a cinética em Aspen Plus, a avaliação económica completa e a segurança.
+- **O segundo andar de membranas é otimista.** A simulação usa separações fixas. O modelo de fluxo cruzado indica que passaria cerca de quatro vezes mais metano para o permeado (16,6 em vez de 3,9 kmol/h). Esse metano é reciclado e não se perde, mas o compressor K-08 gastaria mais do que na simulação.
+- **O aquecimento dos digestores fica fora das contas de energia.** São cerca de 330 kW no modelo, sem perdas para o exterior, que não entram na análise pinch nem nos 92 %.
 - **A cinética é emprestada.** O modelo de Koschany et al. (2016) foi medido num catalisador de níquel em alumina parecido, não no nosso, e os reatores passam a gama de temperatura em que foi medido. Ainda não testámos como os resultados mudam com uma reação mais lenta ou mais rápida.
 - **O produto sai quente demais.** Sai das membranas a 40 °C, acima dos 35 °C permitidos na entrega à rede, por isso precisa de um pequeno arrefecedor (cerca de 3 kW) que não está na simulação.
 - **Nem tudo está no modelo.** O O₂, o CO, os siloxanos e o amoníaco não estão na simulação; o amoníaco formado nos digestores fica no digerido.
-- **Alguns custos são extrapolações.** Três compressores ficam abaixo da gama da sua correlação; três separadores e dois arrefecedores foram orçamentados no limite inferior, o custo mínimo.
-- **Alguns valores são típicos, não de fornecedor:** as capacidades dos sorventes, por exemplo. O aquecimento dos digestores não foi dimensionado.
+- **Alguns custos são aproximados.** O compressor K-08 fica abaixo da gama da sua correlação, o E-203 fora da gama da regra dos seis décimos, e o FL-2 e o forno foram orçamentados no custo mínimo.
+- **Alguns valores são típicos, não de fornecedor:** as capacidades dos sorventes, por exemplo.
 
-## Próximos passos
+## O que faríamos a seguir
 
 - Testar a cinética: repetir a otimização com a velocidade da reação a metade e a 1,5 vezes, para ver se o ponto ótimo e as temperaturas máximas se aguentam.
+- Baixar a pressão do permeado do segundo andar de membranas de 2 para 1 bar: a área cairia de 9462 para cerca de 4400 m².
 - Acrescentar o arrefecedor do produto ao fluxograma e à lista de equipamento.
-- A avaliação económica, o local da instalação e a análise de segurança.
 - Afinar a rede de permutadores: um E-304 com mais folga de temperatura precisa de menos área, mas de mais calor do forno.
 - Aproveitar mais calor: dividir o E-303 em dois, para usar água de arrefecimento em vez de água gelada em cerca de 153 kW, e gerar vapor de baixa pressão com os cerca de 290 kW que saem dos compressores acima de 155 °C.

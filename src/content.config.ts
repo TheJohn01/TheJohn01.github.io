@@ -24,7 +24,7 @@ const projects = defineCollection({
     theme: z.enum(['tp', 'bp']).optional(),
     /** Etiquetas mostradas em maiúsculas por cima do título. */
     tags: z.array(z.string()).min(1),
-    status: z.enum(['Publicado', 'Em curso']),
+    status: z.enum(['Publicado', 'Concluído', 'Em curso']),
     art: z.enum(ART_KEYS),
     /** Descrição da arte ASCII para leitores de ecrã. */
     artLabel: z.string(),
