@@ -1,7 +1,9 @@
 ---
 // Gráfico já desenhado em SVG (src/assets/charts), para gráficos que os outros componentes não fazem
 // (ex.: dispersões com centenas de pontos). As cores vêm das classes do SVG e dos tokens do tema (global.css).
-// HTML simples, sem JavaScript.
+// HTML simples, sem JavaScript. Em ecrãs estreitos, os gráficos largos passam a painéis empilhados ou a uma versão mais estreita.
+import { splitPanels, squeeze } from '../../lib/chart';
+
 const files = import.meta.glob<string>('../../assets/charts/**/*.svg', { query: '?raw', import: 'default', eager: true });
 
 interface Props {
@@ -10,13 +12,20 @@ interface Props {
   /** Legenda: [tipo de marca, texto]. Tipos: dot-*, ring-*, ln-*, ln-d, ln-red-d, bar-*, area, seq. */
   legend?: [string, string][];
   caption: string;
+  /** Só em gráficos largos (976). Ou painéis lado a lado (o x onde começa cada um), ou um só gráfico a apertar (o x do eixo). */
+  narrow?: { panels: number[] } | { squeezeFrom: number };
 }
 
-const { name, legend = [], caption } = Astro.props;
+const { name, legend = [], caption, narrow } = Astro.props;
 // O MDX não verifica props obrigatórias: sem legenda (com a fonte), o build pára.
 if (!caption) throw new Error('Gráfico sem caption (a legenda tem de dizer a fonte).');
-const svg = files[`../../assets/charts/${name}.svg`];
-if (!svg) throw new Error(`Gráfico em falta: src/assets/charts/${name}.svg`);
+const file = files[`../../assets/charts/${name}.svg`];
+if (!file) throw new Error(`Gráfico em falta: src/assets/charts/${name}.svg`);
+// Um gráfico largo sem versão para telemóvel ficaria ilegível: o build pára.
+if (file.includes('viewBox="0 0 976 ') && !narrow) throw new Error(`"${name}" é largo: falta a prop narrow.`);
+// Sem largura mínima: encolhe com o contentor.
+const svg = file.replace(/; min-width: \d+px/, '');
+const label = svg.match(/aria-label="([^"]*)"/)?.[1] ?? '';
 ---
 
 <figure class="chart svg-figure">
@@ -32,6 +41,17 @@ if (!svg) throw new Error(`Gráfico em falta: src/assets/charts/${name}.svg`);
       </ul>
     )
   }
-  <div class="svg-scroll" set:html={svg} />
+  {
+    narrow && 'panels' in narrow ? (
+      <div class="chart-panels" role="img" aria-label={label}>
+        {splitPanels(svg, narrow.panels).map((panel) => (
+          <div class="chart-box" set:html={panel} />
+        ))}
+      </div>
+    ) : (
+      <div class:list={['chart-box', narrow && 'chart-wide']} set:html={svg} />
+    )
+  }
+  {narrow && 'squeezeFrom' in narrow && <div class="chart-box chart-narrow" set:html={squeeze(svg, narrow.squeezeFrom)} />}
   <figcaption>{caption}</figcaption>
 </figure>
