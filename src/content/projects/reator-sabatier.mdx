@@ -11,13 +11,15 @@ role:
   - "Fui o responsável pela simulação em Aspen Plus V15 da instalação completa, do estrume ao biometano: digestão, limpeza do biogás, compressão, membranas e metanação."
   - "Otimizei o ciclo de membranas e reatores pelo método SQP, com seis variáveis de operação, e cortei 39 % da eletricidade dos compressores por Nm³ de metano."
   - "Fiz convergir o ciclo de reciclagem com um bloco Wegstein dentro da otimização, para cada passo do otimizador partir de um ciclo convergido."
-updated: 2026-12-22
+updated: 2026-12-30
 ---
 
 import BarChart from '../../components/charts/BarChart.astro';
 import Expert from '../../components/charts/Expert.astro';
 import Flow from '../../components/charts/Flow.astro';
 import SplitBar from '../../components/charts/SplitBar.astro';
+import { Image } from 'astro:assets';
+import pid from '../../assets/pid/pid-metanacao.png';
 
 ## O problema
 
@@ -256,7 +258,58 @@ Os principais riscos são estes:
 - **Gases tóxicos.** O biogás traz H₂S, e o digerido pode libertar H₂S e amoníaco quando é agitado ou bombeado, por isso esses pontos precisam de ventilação e detetores.
 - **Pressão e calor.** As membranas e os reatores trabalham a 16,7 bar e a reação liberta muito calor. Cada reator tem uma válvula de segurança.
 
-É uma avaliação preliminar: o relatório não inclui uma análise HAZOP.
+É uma avaliação preliminar: o relatório não inclui uma análise HAZOP. A da metanação começou depois e está na secção seguinte.
+
+## Extensão individual: controlo e segurança da metanação
+
+Este trabalho é individual, fora do projeto de grupo, e ainda está em curso. Parte do relatório final e responde a duas perguntas: como se controla a secção de metanação e o que acontece quando algo falha. É um exercício académico, não um projeto para construir.
+
+<figure class="chart">
+  <a href="/pid/pid-metanacao.pdf">
+    <Image
+      src={pid}
+      alt="P&ID da secção de metanação: alimentações à esquerda, permutador E-304, forno E-301 e reatores R-301A e R-301B ao centro, dois tambores de vapor por cima e o separador FL-3 à direita. Abre o desenho em PDF."
+      widths={[800, 1200, 1800, 2400]}
+      sizes="(max-width: 900px) 100vw, 900px"
+    />
+  </a>
+  <figcaption>P&ID da secção de metanação, revisão A, com 22 válvulas e 28 instrumentos identificados. Toque no desenho para o abrir em PDF. Fonte: extensão individual do projeto.</figcaption>
+</figure>
+
+- **Controlo e disparos.** O P&ID mostra os instrumentos e as válvulas, e uma matriz de causa e efeito define os 15 disparos que põem a secção em segurança.
+- **Arrefecimento dos reatores.** Água a ferver em vez do fluido térmico do relatório: retira o mesmo calor e produz cerca de 1,6 t/h de vapor.
+- **HAZOP.** Dos 21 desvios da lista, 5 estão analisados. Já mostraram um erro no próprio desenho: o medidor de caudal FI-303 regula o hidrogénio e também aciona um disparo, por isso uma só avaria anula as duas proteções.
+- **Válvulas de segurança.** O relatório prevê uma de 2" em cada reator. Se um tubo do R-301A rebentar, entram no gás cerca de 23 t/h de água a ferver, e a válvula tem de passar a 3". No R-301B, 2" chegam.
+- **Fiabilidade dos disparos (LOPA).** No desenho atual, o disparo por temperatura alta do R-301A só pode falhar 1 vez em cada 1000 (SIL 2). Com sensores separados para os disparos e um disparo por excesso de hidrogénio, passa a poder falhar 1 em cada 100 (SIL 1).
+
+<Expert>
+
+**Válvulas de segurança.** Pressão de regulação de 18,98 barg, a de projeto do separador FL-3. O caudal de água vem das duas pontas do tubo partido, pelo método ómega da API 520 para água que vaporiza ao sair.
+
+| Grandeza | R-301A | R-301B |
+| --- | --- | --- |
+| Pressão da água | 39,5 bar | 25,2 bar |
+| Água que entra no gás | 22,9 t/h | 16,5 t/h |
+| Área, com a saída do gás bloqueada | 435 mm² | 437 mm² |
+| Área, com um tubo partido | 954 mm² | 526 mm² |
+| Área, no pior caso estudado | 1691 mm² | 730 mm² |
+| Orifício API 526 | L (3") | J (2") |
+
+O pior caso do R-301A supõe que a água não vaporiza na rotura; o do R-301B conta com o vapor extra gerado pelo gás quente e pela reação. A alternativa é projetar o lado do gás para cerca de 34 barg (R-301A) e 22 barg (R-301B).
+
+**LOPA.** Quantas vezes o disparo por temperatura alta tem de reduzir o risco no R-301A:
+
+| O que corre mal | Desenho atual | Com as correções |
+| --- | --- | --- |
+| Falta de água no tambor | 1000 (SIL 2) | 100 (SIL 1) |
+| Falta de gás rico em CO₂ | 100 (SIL 1) | 10 (nenhum) |
+| Hidrogénio a mais | 1000 (SIL 2) | 100 (SIL 1) |
+
+As frequências de avaria são valores típicos da literatura. O limite de 10⁻⁵ mortes por ano e a probabilidade de 10 % de morrer alguém por perto são pressupostos deste trabalho.
+
+**O que falta.** Os outros 16 desvios do HAZOP, a revisão B do P&ID com estas correções e um modelo dinâmico do reator, para confirmar que o disparo atua a tempo.
+
+</Expert>
 
 ## Como foi validado
 
