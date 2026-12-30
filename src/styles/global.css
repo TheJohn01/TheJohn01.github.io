@@ -86,8 +86,8 @@
   --line: #6f9fc4;
   --hairline: #17406a;
   --focus: #ffd257;
-  --shadow-dew: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.45), 0 20px 48px rgba(0, 0, 0, 0.55);
+  --shadow-dew: 0 1px 2px rgba(1, 9, 20, 0.45), 0 8px 24px rgba(1, 9, 20, 0.55);
+  --shadow-float: 0 2px 4px rgba(1, 9, 20, 0.5), 0 20px 48px rgba(1, 9, 20, 0.65);
   --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -8px 14px rgba(4, 33, 59, 0.2);
   --chart-2: var(--leaf);
   --chart-3: var(--ink);
@@ -130,8 +130,8 @@
   --line: #9f6b5f;
   --hairline: #ebd5d0;
   --focus: #000000;
-  --shadow-dew: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(140, 45, 25, 0.14);
-  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.1), 0 20px 48px rgba(140, 45, 25, 0.22);
+  --shadow-dew: 0 1px 2px rgba(70, 22, 12, 0.1), 0 8px 24px rgba(140, 45, 25, 0.14);
+  --shadow-float: 0 2px 4px rgba(70, 22, 12, 0.12), 0 20px 48px rgba(140, 45, 25, 0.22);
   --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -8px 14px rgba(0, 0, 0, 0.16);
   /* Pedidos pelos gráficos e mostradores, que nasceram no Triple Point: faixas de contexto e discos. */
   --grille: var(--sky-200);
@@ -212,10 +212,10 @@
   --hairline: #d6cfcd;
   --focus: #000000;
   --grain-opacity: 0.04;
-  --shadow-dew: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.08), 0 12px 32px rgba(0, 0, 0, 0.1);
+  --shadow-dew: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(74, 42, 33, 0.12), 0 12px 32px rgba(74, 42, 33, 0.14);
   --shadow-float: var(--shadow-dew);
-  --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-recess: inset 0 1px 3px rgba(0, 0, 0, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 0 rgba(74, 42, 33, 0.16), 0 1px 2px rgba(74, 42, 33, 0.26);
+  --shadow-recess: inset 0 1px 3px rgba(74, 42, 33, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.7);
   --font-sans: 'Instrument Sans Variable', 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', Menlo, Consolas, monospace;
   /* Vermelho, cinzento e preto: separação e contraste validados (dataviz) sobre faceplate, nos dois modos.
@@ -240,9 +240,9 @@
   --line: #7a7271;
   --hairline: #3c3735;
   --focus: #f3efee;
-  --shadow-dew: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.5);
-  --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.6);
-  --shadow-recess: inset 0 1px 3px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-dew: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(12, 5, 3, 0.55), 0 12px 32px rgba(12, 5, 3, 0.6);
+  --shadow-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -2px 0 rgba(12, 5, 3, 0.45), 0 1px 2px rgba(12, 5, 3, 0.65);
+  --shadow-recess: inset 0 1px 3px rgba(12, 5, 3, 0.65), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   --chart-2: var(--line);
   --chart-3: var(--ink);
 }
@@ -332,12 +332,6 @@
     navigation: auto;
   }
 }
-/* Transição suave ao trocar de tema (classe posta durante 650 ms pelo script). */
-.dp.theming,
-.dp.theming * {
-  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease,
-    box-shadow 0.5s ease, fill 0.5s ease !important;
-}
 
 /* ---------- 2. Base ---------- */
 html {
@@ -368,6 +362,10 @@ body {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+::selection {
+  background: var(--azure);
+  color: var(--on-azure);
 }
 pre {
   margin: 0;
@@ -1977,6 +1975,7 @@ pre {
   padding: 8px 12px;
   border-bottom: 1px solid var(--hairline);
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Linha de progresso sem linhas do tempo do CSS: o script põe a classe e a variável --progress. */
@@ -2128,10 +2127,6 @@ pre {
   *::before,
   *::after {
     animation-play-state: paused !important;
-    transition-duration: 0s !important;
-  }
-  .dp.theming,
-  .dp.theming * {
     transition-duration: 0s !important;
   }
 }

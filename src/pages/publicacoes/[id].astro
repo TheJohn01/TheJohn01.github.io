@@ -24,7 +24,7 @@ const highlight = data.highlight;
 const { Content } = await render(publication);
 ---
 
-<Base title={`${highlight?.heading ?? data.cardTitle} · ${person.shortName}`} description={data.summary} theme="bp">
+<Base title={`${highlight?.heading ?? data.cardTitle} · ${person.shortName}`} description={data.summary} theme="bp" preview={publication.id}>
   <main id="conteudo" class="page">
     <a href={highlight ? '/#research' : '/#experience'} class="back">← Voltar</a>
     <header class="page-head sky">

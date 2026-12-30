@@ -12,7 +12,7 @@ Feito com [Astro](https://astro.build) e TypeScript. Os textos estão em ficheir
 ├── .github/workflows/deploy.yml   # constrói e publica no GitHub Pages
 ├── drafts/                        # páginas guardadas fora do site (ex.: co2-metanol.mdx completo)
 ├── public/                        # copiado tal como está (CV, og-image.png, favicon.svg)
-├── scripts/                       # geram a arte ASCII (Python): ascii-scene.py, ascii-accents.py
+├── scripts/                       # geram a arte ASCII (Python): ascii-scene.py, ascii-accents.py; og-images.py gera as imagens de pré-visualização das páginas
 ├── src/
 │   ├── assets/ascii/day/*.txt     # arte ASCII (modo claro)
 │   ├── assets/ascii/dusk/*.txt    # versões para o modo escuro (opcional, mesmo nome)

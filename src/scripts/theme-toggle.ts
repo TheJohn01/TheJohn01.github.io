@@ -4,7 +4,6 @@
 import type { Theme } from '../lib/ascii';
 
 const STORAGE_KEY = 'dp-theme';
-const TRANSITION_MS = 650;
 
 const root = document.documentElement;
 
@@ -24,9 +23,13 @@ export function initThemeToggle(onChange: (theme: Theme) => void): void {
     } catch {
       // Sem acesso ao armazenamento (ex.: modo privado): o tema muda na mesma.
     }
-    root.classList.add('theming');
-    root.classList.toggle('dusk', next === 'dusk');
-    window.setTimeout(() => root.classList.remove('theming'), TRANSITION_MS);
-    onChange(next);
+    const swap = () => {
+      root.classList.toggle('dusk', next === 'dusk');
+      onChange(next);
+    };
+    // A página desvanece como uma só imagem: com transições de CSS, os gradientes mudavam de repente e o resto não.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('startViewTransition' in document)) swap();
+    else document.startViewTransition(swap);
   });
 }

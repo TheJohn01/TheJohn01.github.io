@@ -19,12 +19,16 @@ interface Props {
   description?: string;
   /** Design da página: 'bp' Bubblepoint (académico), 'tp' Triple Point (projetos). Sem ele, Dewpoint. */
   theme?: 'bp' | 'tp' | undefined;
+  /** Imagem de pré-visualização da página: src/assets/og/<preview>.png (scripts/og-images.py). Sem ela, a do site. */
+  preview?: string;
 }
 
-const { title = site.title, description = site.description, theme } = Astro.props;
+const { title = site.title, description = site.description, theme, preview } = Astro.props;
 // Astro.site vem de `site` em astro.config.mjs (o único sítio onde está o domínio).
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(site.ogImage.path, Astro.site).href;
+const previews = import.meta.glob<ImageMetadata>('../assets/og/*.png', { eager: true, import: 'default' });
+const image = previews[`../assets/og/${preview}.png`];
+const ogImage = new URL(image?.src ?? site.ogImage.path, Astro.site).href;
 ---
 
 <!doctype html>
@@ -43,9 +47,9 @@ const ogImage = new URL(site.ogImage.path, Astro.site).href;
     <meta property="og:type" content="website" />
     <meta property="og:url" content={pageUrl} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content={String(site.ogImage.width)} />
-    <meta property="og:image:height" content={String(site.ogImage.height)} />
-    <meta property="og:image:alt" content={site.ogImage.alt} />
+    <meta property="og:image:width" content={String(image?.width ?? site.ogImage.width)} />
+    <meta property="og:image:height" content={String(image?.height ?? site.ogImage.height)} />
+    <meta property="og:image:alt" content={image ? title : site.ogImage.alt} />
     <meta property="og:locale" content={site.locale} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={theme ? `/favicon-${theme}.svg` : '/favicon.svg'} type="image/svg+xml" />

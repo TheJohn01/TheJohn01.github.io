@@ -18,6 +18,8 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
+    /** Título curto para a pesquisa e as pré-visualizações de links, que cortam a partir de cerca de 60 caracteres. */
+    shortTitle: z.string().max(47),
     /** Ordem na página inicial (1 aparece primeiro). */
     order: z.number().int(),
     /** Design da página do projeto: 'tp' Triple Point, 'bp' Bubblepoint. Sem ele, Dewpoint. */
