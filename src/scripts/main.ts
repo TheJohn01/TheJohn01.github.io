@@ -49,14 +49,14 @@ menu?.addEventListener('click', (event) => {
   if ((event.target as Element).closest('a')) menu.hidePopover();
 });
 
-// Tabelas e gráficos mais largos do que o ecrã: chega-se lá com o teclado, mas só quando há o que deslocar.
+// Tabelas mais largas do que o ecrã: chega-se lá com o teclado, mas só quando há o que deslocar.
 const scrollers = new ResizeObserver((entries) => {
   for (const { target } of entries) {
     if (target.scrollWidth > target.clientWidth + 1) target.setAttribute('tabindex', '0');
     else target.removeAttribute('tabindex');
   }
 });
-for (const el of document.querySelectorAll('.svg-scroll, .prose table:not(.sr-only table)')) scrollers.observe(el);
+for (const el of document.querySelectorAll('.prose table:not(.sr-only table)')) scrollers.observe(el);
 
 // Linha de progresso por baixo do cabeçalho. O CSS trata dela com linhas do tempo de scroll;
 // onde isso não existe (ou com movimento reduzido), acompanha o scroll aqui.

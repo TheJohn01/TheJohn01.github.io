@@ -46,6 +46,21 @@ export function keepUnits(html: string): string {
   );
 }
 
+/**
+ * Tabelas do Markdown com 6 ou mais colunas não cabem num telemóvel: marca-as com class="wide" e dá a cada célula
+ * o nome da coluna (data-label), para o CSS as mostrar em blocos. As dos gráficos (sem <thead>) ficam como estão.
+ */
+export function labelWideTables(html: string): string {
+  return html.replace(/<table>(\s*<thead>[\s\S]*?<\/table>)/g, (table, rest: string) => {
+    const labels = [...rest.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map(([, th = '']) =>
+      th.replace(/<[^>]*>/g, '').replace(/"/g, '&quot;').trim(),
+    );
+    if (labels.length < 6) return table;
+    let cell = 0;
+    return `<table class="wide">${rest.replace(/<td\b/g, () => `<td data-label="${labels[cell++ % labels.length]}"`)}`;
+  });
+}
+
 /** Primeira frase de um resumo, para a descrição nos motores de busca (cerca de 160 caracteres). */
 export function firstSentence(text: string): string {
   return text.split(/(?<=[.!?])\s/)[0] ?? text;

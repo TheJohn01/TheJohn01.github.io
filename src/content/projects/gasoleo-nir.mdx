@@ -20,6 +20,7 @@ links:
     href: https://eigenvector.com/resources/data-sets/near-infrared-spectra-of-diesel-fuels/
 ---
 
+import BarChart from '../../components/charts/BarChart.astro';
 import Expert from '../../components/charts/Expert.astro';
 import Dials from '../../components/charts/Dials.astro';
 import Flow from '../../components/charts/Flow.astro';
@@ -39,6 +40,7 @@ O conjunto tem 784 amostras, cada uma com um espetro de 750 a 1550 nm, de 2 em 2
 
 <SvgFigure
   name="gasoleo-nir/spectra"
+  narrow={{ squeezeFrom: 72 }}
   legend={[['ln-ink', 'espetro médio'], ['area', 'entre o mínimo e o máximo das 784 amostras']]}
   caption="Os espetros são muito parecidos: as diferenças entre gasóleos estão em pormenores das duas bandas de absorção e da subida final. Fonte: diesel_example05.xlsx do projeto."
 />
@@ -160,12 +162,14 @@ Na viscosidade e nos aromáticos, o gráfico mostra também a escolha do número
 
 <SvgFigure
   name="gasoleo-nir/step-1-1"
+  narrow={{ panels: [0, 500] }}
   legend={[['ln-ink', 'pré-tratamento escolhido'], ['ln-grey', 'espetro bruto, autoscaled'], ['ln-red-d', 'componentes escolhidas'], ['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo (99 %)'], ['ln-d', 'linha 1:1']]}
   caption="Passo 1.1, espetro → viscosidade (medidos). À esquerda, o R² de validação cruzada para 1 a 30 componentes; à direita, o previsto contra o medido no teste. Fonte: Resultados_Projeto5.xlsx do projeto."
 />
 
 <SvgFigure
   name="gasoleo-nir/step-2-1"
+  narrow={{ panels: [0, 500] }}
   legend={[['ln-ink', 'pré-tratamento escolhido'], ['ln-grey', 'espetro bruto, autoscaled'], ['ln-red-d', 'componentes escolhidas'], ['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo (99 %)'], ['ln-d', 'linha 1:1']]}
   caption="Passo 2.1, espetro + viscosidade → aromáticos (medidos). À esquerda, o R² de validação cruzada para 1 a 30 componentes; à direita, o previsto contra o medido no teste. Fonte: Resultados_Projeto5.xlsx do projeto."
 />
@@ -198,12 +202,14 @@ Os passos 1.3 e 2.3, treinados com os valores preenchidos:
 
 <SvgFigure
   name="gasoleo-nir/step-1-3"
+  narrow={{ panels: [0, 500] }}
   legend={[['ln-ink', 'pré-tratamento escolhido'], ['ln-grey', 'espetro bruto, autoscaled'], ['ln-red-d', 'componentes escolhidas'], ['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo (99 %)'], ['ln-d', 'linha 1:1']]}
   caption="Passo 1.3, espetro → viscosidade (medidos + preenchidos). À esquerda, o R² de validação cruzada para 1 a 30 componentes; à direita, o previsto contra o medido no teste. Fonte: Resultados_Projeto5.xlsx do projeto."
 />
 
 <SvgFigure
   name="gasoleo-nir/step-2-3"
+  narrow={{ panels: [0, 500] }}
   legend={[['ln-ink', 'pré-tratamento escolhido'], ['ln-grey', 'espetro bruto, autoscaled'], ['ln-red-d', 'componentes escolhidas'], ['dot-ink', 'amostra de teste'], ['ring-red', 'fora do modelo (99 %)'], ['ln-d', 'linha 1:1']]}
   caption="Passo 2.3, só o espetro → aromáticos (medidos + preenchidos). À esquerda, o R² de validação cruzada para 1 a 30 componentes; à direita, o previsto contra o medido no teste. Fonte: Resultados_Projeto5.xlsx do projeto."
 />
@@ -300,13 +306,34 @@ Há uma forma clássica de estimar o número de cetano sem motor: o índice de c
 
 Cada previsão vem com um aviso. O T² de Hotelling diz a que distância do centro do modelo está o espetro; o Q diz quanto dele o modelo não consegue explicar. Os limites vêm só do treino. Nas amostras de teste acima do limite de 99 %, o erro é 1,3 a 2,1 vezes maior em quase todas as propriedades.
 
-<SvgFigure
-  name="gasoleo-nir/ratio"
-  legend={[['bar-ink', 'viscosidade e aromáticos, por passo'], ['bar-grey', 'BP50, cetano, densidade e congelação (PLS)'], ['ln-d', 'mesmo erro dentro e fora']]}
-  caption="Erro de teste fora do modelo a dividir pelo erro dentro do modelo. Na viscosidade, depois da escala de Walther, a diferença quase desapareceu (1,0 a 1,2 vezes). Fonte: Resultados_Projeto5.xlsx e Resultados_Propriedades_Extra.xlsx do projeto."
+<BarChart
+  title="RMSE fora do modelo ÷ RMSE dentro do modelo"
+  bars={[
+    { label: 'Passo 1.1', value: 1.206, display: '1,2×', highlight: true },
+    { label: 'Passo 1.3', value: 1.017, display: '1,0×', highlight: true },
+    { label: 'Passo 2.1', value: 1.589, display: '1,6×', highlight: true },
+    { label: 'Passo 2.3', value: 1.87, display: '1,9×', highlight: true },
+    { label: 'BP50', value: 1.712, display: '1,7×' },
+    { label: 'Número de cetano', value: 1.558, display: '1,6×' },
+    { label: 'Densidade', value: 2.062, display: '2,1×' },
+    { label: 'Ponto de congelação', value: 1.305, display: '1,3×' },
+  ]}
+  reference={{ value: 1, label: 'mesmo erro dentro e fora' }}
+  caption="Erro de teste fora do modelo a dividir pelo erro dentro do modelo. Na viscosidade, depois da escala de Walther, a diferença quase desapareceu (1,0 a 1,2 vezes). Fonte: Resultados_Projeto5.xlsx e Resultados_Propriedades_Extra.xlsx do projeto. A cor mais forte marca a viscosidade e os aromáticos."
 />
 
 <Expert>
+
+| Modelo | RMSE dentro do modelo | RMSE fora do modelo | Amostras fora |
+| --- | --- | --- | --- |
+| Passo 1.1 | 0,063 cSt | 0,077 cSt | 12 de 99 |
+| Passo 1.3 | 0,063 cSt | 0,064 cSt | 12 de 99 |
+| Passo 2.1 | 0,55 % massa | 0,87 % massa | 13 de 99 |
+| Passo 2.3 | 0,51 % massa | 0,96 % massa | 16 de 99 |
+| BP50 | 4,05 °C | 6,93 °C | 12 de 99 |
+| Número de cetano | 2,00 | 3,11 | 5 de 96 |
+| Densidade | 0,0008 g/mL | 0,0016 g/mL | 8 de 99 |
+| Ponto de congelação | 4,72 °C | 6,16 °C | 7 de 99 |
 
 Passam o limite de 99 % mais amostras de treino do que o esperado (cerca de 7 % em vez de 1 %): os espetros não formam um grupo homogéneo (ver "Dois grupos de espetros", mais abaixo). O T²/Q usa as componentes da PLS, por isso é calculado para a PLS mesmo no ponto de congelação; o aviso de espetro fora do modelo vale para qualquer modelo.
 
@@ -368,6 +395,7 @@ O VIP mede o peso de cada comprimento de onda nas previsões; acima de 1 é mais
 
 <SvgFigure
   name="gasoleo-nir/vip-main"
+  narrow={{ squeezeFrom: 64 }}
   legend={[['ln-ink', 'passo 1.1'], ['ln-red', 'passo 2.1'], ['ln-grey', 'passos 1.3 e 2.3'], ['area', 'espetro médio'], ['ln-d', 'VIP = 1']]}
   caption="VIP de cada comprimento de onda nos quatro passos. No passo 2.1 a variável mais importante nem é um comprimento de onda: é a viscosidade, com VIP 13,0. Fonte: Resultados_Projeto5.xlsx do projeto."
 />
@@ -547,6 +575,7 @@ Com MSC, uma PCA de duas componentes e k-means, os espetros dividem-se em dois g
 
 <SvgFigure
   name="gasoleo-nir/groups"
+  narrow={{ panels: [0, 328, 648] }}
   legend={[['dot-grey', 'grupo A (522)'], ['dot-red', 'grupo B (262)'], ['seq', 'aromáticos medidos, 8,3 a 47,2 % massa (quintis, do claro ao escuro)']]}
   caption="Os dois grupos de espetros, nas duas primeiras componentes da PCA depois de MSC, e ao longo da numeração das amostras. Fonte: Resultados_Projeto5.xlsx do projeto."
 />
